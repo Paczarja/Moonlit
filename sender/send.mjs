@@ -43,18 +43,18 @@ for (const k of Object.keys(state.lastSent)) { const m = k.match(/\d{4}-\d{2}-\d
 async function send(title, body, key) {
   if (state.lastSent[key]) return;
   try {
-    await webpush.sendNotification(state.subscription, JSON.stringify({ title, body, key }), {
+    const resp = await webpush.sendNotification(state.subscription, JSON.stringify({ title, body, key }), {
       vapidDetails: {
         subject: process.env.VAPID_SUBJECT || 'https://paczarja.github.io/Moonlit/',
         publicKey: process.env.VAPID_PUBLIC_KEY,
         privateKey: process.env.VAPID_PRIVATE_KEY
       },
       TTL: 3600,
-      urgency: 'normal'
+      urgency: 'high'
     });
     state.lastSent[key] = Date.now();
     changed = true;
-    console.log('sent', key);
+    console.log('sent', key, 'status=' + (resp && resp.statusCode));
   } catch (e) {
     const code = e.statusCode;
     console.log('send failed', key, code, e.message);
