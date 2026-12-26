@@ -678,7 +678,7 @@ window.addEventListener('load',function(){
 (function(){
 'use strict';
 var VAPID_PUBLIC='BDosMOxeopWNQ5WP5Eg8edJagFsqdXJNjwo01dVWHGDJFFVAH8kSVCGPc-eHrOSVjq3i9NDIXefZaiQi5WvOhJY';
-var REPO='Paczarja/Moonlit';
+var REPO='Paczarja/Moonlit-State';
 var css=document.createElement('style');
 css.textContent='#pushPatInput{flex:1;min-width:0}';
 document.head.appendChild(css);
@@ -729,7 +729,7 @@ function uploadState(silent){
   if(!token){if(!silent)toast2('Token missing','Paste your GitHub token above first, then tap Save token.');return Promise.resolve(false)}
   var headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   var base='https://api.github.com/repos/'+REPO+'/contents/push-state.json';
-  return fetch(base+'?ref=push-state',{headers:headers}).then(function(res){
+  return fetch(base+'?ref=main',{headers:headers}).then(function(res){
     if(res.status===404)return{sha:null,parsed:{}};
     if(!res.ok)throw new Error('GitHub '+res.status);
     return res.json().then(function(j){
@@ -745,7 +745,7 @@ function uploadState(silent){
       try{delete S.rem.pushSub;save()}catch(e){}
       if(!silent)toast2('Subscription expired','Your old phone subscription was removed by the server. Tap Enable closed-app push again.','subdead-'+Date.now());
     }
-    var body={message:'Moonlit push state update',content:b64enc(JSON.stringify(obj,null,2)),branch:'push-state'};
+    var body={message:'Moonlit push state update',content:b64enc(JSON.stringify(obj,null,2)),branch:'main'};
     if(cur.sha)body.sha=cur.sha;
     return fetch(base,{method:'PUT',headers:headers,body:JSON.stringify(body)}).then(function(r){
       if(!r.ok)return r.text().then(function(tx){throw new Error('GitHub save '+r.status)});
@@ -798,7 +798,7 @@ function pushCard(){
     var hasSub=!!(S.rem&&S.rem.pushSub);
     var h='<div class="srow"><div class="g">Closed-app push<div class="remnote">Reminders reach your phone even when Moonlit is closed, sent by a small GitHub Actions job. Permission: '+perm+' · subscribed: '+(hasSub?'yes':'no')+' · token: '+(pat()?'saved':'missing')+'</div></div></div>';
     h+='<div class="qrow" style="margin:8px 0">'+btn('z4sub','Enable closed-app push',hasSub)+btn('z4unsub','Turn off',false,'aria-label="Turn off closed-app push"')+'</div>';
-    h+='<div class="remnote">GitHub token with Contents read/write on this repo only. Stored only in this browser on this device - never send it in chat.</div>';
+    h+='<div class="remnote">GitHub token with Contents read/write on the private Moonlit-State repo only. Stored only in this browser on this device - never send it in chat.</div>';
     h+='<div class="row remrow"><input id="pushPatInput" type="password" placeholder="github_pat_..." autocomplete="off" aria-label="GitHub token"><button type="button" data-a="z4pat">Save token</button></div>';
     h+='<div class="row"><button type="button" data-a="z4upload">Send schedule now</button><span class="remnote">Also auto-sends when your reminder times change.</span></div>';
     return card('Closed-app push (phone)',h);
