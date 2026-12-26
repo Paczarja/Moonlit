@@ -97,6 +97,37 @@ if (!inQuiet(rem.quiet)) {
       else if (e.d === addDaysStr(today, 2)) await send('Exam in 2 days', (e.t || 'Exam') + ' is in 2 days. A calm study block counts.', 'exam2-' + e.d + '-' + (e.t || ''));
     }
   }
+  const suppDone = new Set(state.suppDoneToday || []);
+  for (const sp of (state.supp || [])) {
+    if (sp.on === false || suppDone.has(sp.id) || !sp.time) continue;
+    if (due(sp.time)) await send(sp.name || 'Supplement', 'Supplement time: ' + (sp.name || ''), 'supp-' + sp.id + '-' + today + '-' + sp.time);
+  }
+
+  const dates = state.dates || [];
+  function occOf(x) {
+    const parts = String(x.date || '').split('-');
+    if (parts.length < 3) return null;
+    let cand;
+    if (x.yearly) {
+      let y = +p.year; const m = +parts[1]; let d = +parts[2];
+      const leap = (yy) => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+      if (m === 2 && d === 29 && !leap(y)) d = 28;
+      cand = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      if (cand < today) { y++; if (m === 2 && d === 29 && !leap(y)) d = 28; cand = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+    } else cand = x.date;
+    const diff = Math.round((Date.parse(cand + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000);
+    return { occ: cand, diff };
+  }
+  for (let di = 0; di < dates.length; di++) {
+    const x = dates[di], o = occOf(x);
+    if (!o) continue;
+    const id = x.id || ('i' + di), modes = String(x.remind || 'both'), label = x.name || 'Important date';
+    if ((modes === 'both' || modes === '7d') && o.diff === 7 && due('08:00'))
+      await send('Important date in 7 days', label + ' is in 7 days (' + o.occ + ').', 'date7-' + id + '-' + o.occ);
+    if ((modes === 'both' || modes === '1d') && o.diff === 1 && due('08:00'))
+      await send('Important date tomorrow', label + ' is tomorrow (' + o.occ + ').', 'date1-' + id + '-' + o.occ);
+  }
+
   const custom = rem.custom || [];
   for (let i = 0; i < custom.length; i++) {
     const c = custom[i];
