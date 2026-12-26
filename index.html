@@ -794,6 +794,7 @@ function pushCard(){
     try{if('Notification'in window)perm=Notification.permission}catch(e){}
     var hasSub=!!(S.rem&&S.rem.pushSub);
     var h='<div class="srow"><div class="g">Closed-app push<div class="remnote">Reminders reach your phone even when Moonlit is closed, sent by a small GitHub Actions job. Permission: '+perm+' · subscribed: '+(hasSub?'yes':'no')+' · token: '+(pat()?'saved':'missing')+'</div></div></div>';
+    h+='<div class="srow"><div class="g">Live check<div class="remnote" id="pushLive">checking…</div></div></div>';
     h+='<div class="qrow" style="margin:8px 0">'+btn('z4sub','Enable closed-app push',hasSub)+btn('z4unsub','Turn off',false,'aria-label="Turn off closed-app push"')+'</div>';
     h+='<div class="remnote">GitHub token with Contents read/write on the private Moonlit-State repo only. Stored only in this browser on this device - never send it in chat.</div>';
     h+='<div class="row remrow"><input id="pushPatInput" type="password" placeholder="github_pat_..." autocomplete="off" aria-label="GitHub token"><button type="button" data-a="z4pat">Save token</button></div>';
@@ -829,6 +830,22 @@ setTimeout(function(){
     if(r&&r.pushSub&&pat()&&localStorage.getItem('moonlit-pushhash')!==hashOf(pushStateObj()))uploadState(true);
   }catch(e){}
 },6000);
+function liveCheck(){
+  var el=document.getElementById('pushLive');if(!el)return;
+  try{
+    var ctrl='no controller';
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)ctrl=navigator.serviceWorker.controller.scriptURL}catch(e){}
+    if(!('PushManager'in window)){el.textContent='PushManager unsupported · SW: '+ctrl;return}
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(!reg){el.textContent='no SW registration · SW: '+ctrl;return null}
+      return reg.pushManager.getSubscription();
+    }).then(function(sub){
+      el.textContent=sub?('live subscription FOUND · '+sub.endpoint.substring(0,45)+'… · SW: '+ctrl):('live subscription NONE (cached flag stale) · SW: '+ctrl);
+    }).catch(function(err){el.textContent='check failed: '+(err&&err.message?err.message:err)+' · SW: '+ctrl});
+  }catch(e){el.textContent='check error'}
+}
+setInterval(liveCheck,4000);
+setTimeout(liveCheck,1500);
 })();
 </script></body></html>
 
