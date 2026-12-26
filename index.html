@@ -612,7 +612,7 @@ try{var _ov=V.Overview;if(_ov)V.Overview=function(){var out=_ov();try{if(ui().hi
 try{var _gl=V.Goals;if(_gl)V.Goals=function(){
   var out=_gl();
   try{var g=S.goals.find(function(x){return x.id==='money'});if(g){out=out.replace('<b>'+g.v+' '+g.unit+'</b>','<span class="mut">'+g.v+' '+g.unit+' · auto from Finances (starting savings + saved months)</span>')}}catch(e){}
-  return card('How goals work','<p class="remnote">The big-goals list at the top is your headline dreams. The area goals below are measurable targets, one set per life area. Your money goal fills itself from Finances.</p>')+out;
+  return out;
 }}catch(e){}
 try{var _hb=V.Habits;if(_hb)V.Habits=function(){return _hb()+streaksCard()}}catch(e){}
 try{var _mr=V.More;if(_mr)V.More=function(){
@@ -847,7 +847,7 @@ setTimeout(liveCheck,1500);
 (function(){
 'use strict';
 var css=document.createElement('style');
-css.textContent='.mealday{border-left:3px solid transparent;padding:6px 8px;border-radius:10px;margin-top:4px}.mealday.today{border-left-color:var(--a);background:rgba(122,104,196,.13)}.mealday.today .mealdayh{font-weight:700;color:var(--ink)}';
+css.textContent='.mealday{border-left:3px solid transparent;padding:6px 8px;border-radius:10px;margin-top:4px}.mealday.today{border-left-color:var(--a);background:rgba(122,104,196,.13)}.mealday.today .mealdayh{font-weight:700;color:var(--ink)}.z5closed .pen{display:none!important}';
 document.head.appendChild(css);
 function uiOpen(){
   try{if(typeof S==='undefined')return{}}catch(e){return{}}
@@ -859,6 +859,11 @@ function collapseCard(html,title,key){
   try{
     var open=uiOpen(),marker='<h2>'+title+'</h2>',i=html.indexOf(marker);
     if(i<0)return html;
+    if(!open[key]){
+      var ss=html.lastIndexOf('<section class="card"',i);
+      if(ss>=0)html=html.substring(0,ss)+'<section class="card z5closed"'+html.substring(ss+21);
+      i=html.indexOf(marker);
+    }
     var head='<button class="tog" data-a="z5tog" data-i="'+key+'" aria-expanded="'+!!open[key]+'"><h2>'+title+'</h2><span class="chev">'+(open[key]?'⌄':'›')+'</span></button>';
     html=html.substring(0,i)+head+html.substring(i+marker.length);
     var bodyStart=i+head.length;
@@ -870,7 +875,23 @@ function collapseCard(html,title,key){
 }
 /* Habits: collapsible Edit habits / Habit reminder times / 2027 Streaks */
 /* Edit habits + Habit reminder times use the app's built-in card toggles (zed); Streaks (no form fields) gets our toggle */
-try{var _h5=V.Habits;if(_h5)V.Habits=function(){var out=collapseCard(_h5(),'Habit reminder times','habRem');return collapseCard(out,'2027 Streaks','streaks')}}catch(e){}
+try{var _h5=V.Habits;if(_h5)V.Habits=function(){
+  var out=collapseCard(_h5(),'Habit reminder times','habRem');
+  out=collapseCard(out,'2027 Streaks','streaks');
+  try{
+    var marker='<h2>2027 Streaks</h2>',i=out.indexOf(marker);
+    if(i>=0){
+      var st=out.lastIndexOf('<section class="card',i),en=out.indexOf('</section>',i);
+      if(st>=0&&en>=0){
+        en+=10;
+        var seg=out.substring(st,en),rest=out.substring(0,st)+out.substring(en);
+        var j=rest.indexOf('<h2>Edit habits</h2>');
+        if(j>=0){var ins=rest.lastIndexOf('<section class="card',j);out=rest.substring(0,ins)+seg+rest.substring(ins)}
+      }
+    }
+  }catch(e){}
+  return out;
+}}catch(e){}
 /* Thought cloud: show added-to-priority state */
 try{var _c5=V.Cloud;if(_c5)V.Cloud=function(){
   var out=_c5();
@@ -935,7 +956,7 @@ function mealsView(){
     shop+='<div class="lab" style="margin:12px 0 4px">'+(c===''?'Shopping list':esc(c))+'</div>';
     idxs.forEach(function(i){
       var g=S.grocery[i];
-      shop+='<div class="row">'+btn('chk',g.ok?'✓':'☆',g.ok,'data-l="grocery" data-i="'+i+'" style="width:42px;padding:0" aria-label="Bought"')
+      shop+='<div class="row">'+btn('chk',g.ok?'★':'☆',g.ok,'data-l="grocery" data-i="'+i+'" style="width:42px;padding:0" aria-label="Bought"')
         +'<div class="g">'+inp('grocery.'+i+'.t',g.t,'text','placeholder="Item" aria-label="Shopping item"')+'</div>'
         +del('grocery',i)+'</div>';
     });
