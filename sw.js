@@ -1,5 +1,5 @@
 /* Moonlit service worker: offline app shell + notification actions + push-ready */
-var CACHE = 'moonlit-v2';
+var CACHE = 'moonlit-v3';
 var CORE = ['./', './index.html', './Moonlit%202027.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
