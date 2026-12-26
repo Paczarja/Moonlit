@@ -1,5 +1,5 @@
 /* Moonlit service worker: offline app shell + notification actions + push-ready */
-var CACHE = 'moonlit-v1';
+var CACHE = 'moonlit-v2';
 var CORE = ['./', './index.html', './Moonlit%202027.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -54,13 +54,7 @@ function showMoonlit(title, body, key) {
     body: body,
     tag: key || 'moonlit',
     icon: './icons/icon-192.png',
-    badge: './icons/icon-192.png',
-    vibrate: [60],
-    data: { key: key || '', title: title, body: body },
-    actions: [
-      { action: 'tiny', title: 'Did tiny version' },
-      { action: 'snooze', title: 'Snooze 15 min' }
-    ]
+    data: { key: key || '', title: title, body: body }
   });
 }
 
