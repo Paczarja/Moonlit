@@ -245,7 +245,7 @@ V.Creative=()=>card('Drawing or writing spark',`<h3>${PROMPTS[S.prompt%PROMPTS.l
 
 const money0=V.Finances;
 function checkIn(){const m=mon(date),days=[0,1,2,3,4,5,6].map(i=>add(m,i)),sum=a=>a.reduce((t,k)=>t+(+S.spend[k]?.a||0)+tripPaid(k),0),logged=days.filter(k=>(S.spend[k]?.a??'')!==''),zero=logged.filter(k=>+S.spend[k].a===0&&!tripPaid(k)).length,prev=sum(days.map(k=>add(k,-7)));
-const arrows=`<div class="step" style="margin:10px 0">${btn('zday','‹',0,'data-n="-7" aria-label="Previous week"')}<span>Week of ${D(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>${btn('zday','›',0,'data-n="7" aria-label="Next week"')}</div>`;
+const arrows=`<div class="step" style="margin:10px 0">${btn('zday','‹',0,'data-n="-7" aria-label="Previous week"')}<span>Week of ${D(m).getMonth()===D(add(m,6)).getMonth()?D(m).getDate()+'–'+D(add(m,6)).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):D(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+D(add(m,6)).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>${btn('zday','›',0,'data-n="7" aria-label="Next week"')}</div>`;
 return card('Sunday check-in',`<div class="step"><div><div class="lab">Spent this week</div><h3>${sum(days).toLocaleString()} zł</h3></div><div><div class="lab">No-spend days</div><h3>✦ ${zero}</h3></div></div>${prev?`<div class="mut">Week before: ${prev.toLocaleString()} zł</div>`:''}${arrows}`+days.map(k=>`<label class="row"><span class="g">${D(k).toLocaleDateString('en-GB',{weekday:'long'})}${(S.spend[k]?.a??'')!==''&&+S.spend[k].a===0?' <span class="mut">✦ no spend</span>':''}</span>${inp(`spend.${k}.a`,S.spend[k]?.a,'number','min="0" style="width:110px" placeholder="zł"')}</label>`).join('')+`<p class="mut">Type 0 for a day you spent nothing. Paid trip costs are added for you, so don’t type them here.</p><div class="lab">What did I notice?</div>${area(`spend.${m}.note`,S.spend[m]?.note,'Habits, temptations, small wins')}`)}
 V.Finances=()=>money0().replace('<section class="card"><h2>One month',()=>checkIn()+'<section class="card"><h2>One month');
 
@@ -935,20 +935,19 @@ function mealsView(){
   });
   order=[''].concat(order.filter(function(c){return c!==''}));
   var shop='';
+  shop+='<div class="row"><div class="g"><input id="shopNewItem" type="text" placeholder="New item" aria-label="New shopping item"></div><input id="shopNewGroup" type="text" placeholder="meal / group (optional)" style="width:140px" aria-label="Meal or group for new item"><button type="button" data-a="z5gadd2">+ Add</button></div>';
   order.forEach(function(c){
     var idxs=map[c]||[];
-    shop+='<div class="lab" style="margin:12px 0 4px">'+(c===''?'Anything (no group)':esc(c))+'</div>';
+    shop+='<div class="lab" style="margin:12px 0 4px">'+(c===''?'Shopping list':esc(c))+'</div>';
     idxs.forEach(function(i){
       var g=S.grocery[i];
       shop+='<div class="row">'+btn('chk',g.ok?'✓':'☆',g.ok,'data-l="grocery" data-i="'+i+'" style="width:42px;padding:0" aria-label="Bought"')
         +'<div class="g">'+inp('grocery.'+i+'.t',g.t,'text','placeholder="Item" aria-label="Shopping item"')+'</div>'
-        +inp('grocery.'+i+'.cat',g.cat||'','text','placeholder="meal / group" style="width:120px" aria-label="Group for this item"')
         +del('grocery',i)+'</div>';
     });
-    shop+=btn('z5gadd','+ Add item'+(c?' to '+esc(c):''),0,'data-i="'+esc(c)+'"');
+    if(!idxs.length)shop+='<p class="remnote">Nothing here yet — add it above.</p>';
   });
-  shop+='<div class="row" style="margin-top:12px"><div class="g"><input id="newGrocCat" type="text" placeholder="New group name (e.g. Wed dinner)" aria-label="New group name"></div><button type="button" data-a="z5gcat">+ Add group</button></div>';
-  shop+='<p class="remnote">Tip: type a meal or group next to any item (e.g. “Wed lunch”). Leave it empty for general buys like rice.</p>';
+  shop+='<p class="remnote">When you add an item, you can tag it with a meal or group (e.g. “Wed lunch”). Leave the group empty for general buys like rice.</p>';
   return mealsCard+card('Shopping',shop);
 }
 try{V.Meals=function(){return mealsView()}}catch(e){}
@@ -1002,6 +1001,10 @@ document.addEventListener('click',function(e){
     var n=+b.dataset.n;
     mealWeek=(n===0)?mon(iso(new Date())):add(mealWeekStart(),7*n);
     try{render()}catch(err){}
+  }else if(a==='z5gadd2'){
+    var itEl=document.getElementById('shopNewItem'),grEl=document.getElementById('shopNewGroup');
+    var tv=itEl?itEl.value.trim():'',gv=grEl?grEl.value.trim():'';
+    if(tv){try{S.grocery.push({t:tv,cat:gv,ok:false});save()}catch(err){} try{render()}catch(err){}}
   }else if(a==='z5gadd'){
     try{S.grocery.push({t:'',cat:b.dataset.i||'',ok:false});save()}catch(err){}
     try{render()}catch(err){}
