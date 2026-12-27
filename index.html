@@ -1230,6 +1230,7 @@ function parseHealth(txt){
   if(window.__moonlitToast)window.__moonlitToast('Health import done','Imported data for '+n+' day(s).');
   try{render()}catch(e){}
 }
+window.__moonlitParseHealth=parseHealth;
 function suppCheck(){
   try{
     var r=window.__moonlitNorm?window.__moonlitNorm():null;
@@ -1295,6 +1296,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;
   if(!el||el.id!=='healthCsv'||!el.files||!el.files[0])return;
+  if(/\.zip$/i.test(el.files[0].name))return;
   var rd=new FileReader();
   rd.onload=function(){
     try{parseHealth(String(rd.result||''))}
@@ -1335,9 +1337,9 @@ function glassMl(){var v=+ensureUi7().glassMl;return v>0?v:250}
 function ensureDay7(k){if(!S.days[k])S.days[k]={done:{},top:[]}; if(!S.days[k].done)S.days[k].done={}; return S.days[k]}
 function bodySections7(){
   try{
-    var tk=iso(new Date()),d=ensureDay7(tk),water=+d.water||0,gm=glassMl();
+    var tk=iso(new Date()),d=ensureDay7(tk),water=+d.water||0,gm=glassMl(),goal=+ensureUi7().waterGoal||2000;
     var h='<div class="lab" style="margin-top:14px">Water</div>'
-      +'<div class="row"><div class="g">'+water.toLocaleString()+' / 2,000 mL'+bar(water,2000)+'</div>'
+      +'<div class="row"><div class="g">'+water.toLocaleString()+' / '+goal.toLocaleString()+' mL'+bar(water,goal)+'</div>'
       +btn('z7water','+',0,'data-n="1" style="width:42px;padding:0" aria-label="Add one glass ('+gm+' ml)"')
       +btn('z7water','−',0,'data-n="-1" style="width:42px;padding:0" aria-label="Remove one glass"')+'</div>';
     var supps=Array.isArray(S.supp)?S.supp:[];
@@ -1367,10 +1369,13 @@ try{var _t7=V.Today;if(_t7)V.Today=function(){
 try{var _set7=V.Settings;if(_set7)V.Settings=function(){
   var out=_set7();
   try{
-    var gm=glassMl();
+    var gm=glassMl(),goal=+ensureUi7().waterGoal||2000;
     var chips=[100,200,250,350,500].map(function(m){return btn('z7glassset',m+' ml',gm===m,'data-i="'+m+'"')}).join('');
-    var h='<div class="lab">One tap of + (water)</div><div class="qrow" style="margin:6px 0">'+chips+'</div>'
-      +'<div class="row" style="margin-top:10px"><label class="file">Import health .csv<input id="healthCsv" type="file" accept=".csv,text/csv" hidden></label><span class="remnote">Samsung Health export (steps/sleep), stays on this device.</span></div>';
+    var goalChips=[1000,1500,2000,2500,3000].map(function(m){return btn('z7goalset',m+' ml',goal===m,'data-i="'+m+'"')}).join('');
+    var h='<div class="lab">Daily water goal</div><div class="qrow" style="margin:6px 0">'+goalChips+'</div>'
+      +'<div class="row"><div class="g"><input id="waterGoalNum" type="number" min="100" max="10000" step="50" placeholder="Custom ml" aria-label="Custom daily water goal in ml"></div><button type="button" data-a="z7goalsave">Set goal</button></div>'
+      +'<div class="lab" style="margin-top:12px">One tap of + (water)</div><div class="qrow" style="margin:6px 0">'+chips+'</div>'
+      +'<div class="row" style="margin-top:10px"><label class="file">Import health .csv/.zip<input id="healthCsv" type="file" accept=".csv,.zip,text/csv,application/zip" hidden></label><span class="remnote">Samsung Health export (steps/sleep), stays on this device.</span></div>';
     out+=card('Health data',h);
   }catch(e){}
   return out;
@@ -1385,7 +1390,84 @@ document.addEventListener('click',function(e){
   }else if(a==='z7glassset'){
     try{var u=ensureUi7();u.glassMl=+b.dataset.i;save()}catch(err){}
     try{render()}catch(err){}
+  }else if(a==='z7goalset'){
+    try{var u2=ensureUi7();u2.waterGoal=+b.dataset.i;save()}catch(err){}
+    try{render()}catch(err){}
+  }else if(a==='z7goalsave'){
+    var gi=document.getElementById('waterGoalNum'),gv=gi?parseInt(gi.value,10):0;
+    if(gv>=100&&gv<=10000){try{var u3=ensureUi7();u3.waterGoal=gv;save()}catch(err){}try{render()}catch(err){}}
   }
+});
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit round 3: merge Reflect summary+patterns into one card; ZIP health import ===== */
+(function(){
+'use strict';
+try{var _r8=V.Reflect;if(_r8)V.Reflect=function(){
+  var out=_r8();
+  try{
+    var gStart=out.indexOf('<section class="card">');
+    var gHead=out.indexOf('<h2>Last week at a glance</h2>');
+    var pHead=out.indexOf('<h2>Patterns noticed</h2>');
+    if(gStart>=0&&gHead>=0&&pHead>gHead){
+      var gEnd=out.indexOf('</section>',gHead);
+      var pStart=out.lastIndexOf('<section class="card"',pHead);
+      var pEnd=out.indexOf('</section>',pHead);
+      if(gEnd>=0&&pStart>gEnd&&pEnd>=0){
+        var gInner=out.substring(gHead+'<h2>Last week at a glance</h2>'.length,gEnd);
+        var pInner=out.substring(pHead+'<h2>Patterns noticed</h2>'.length,pEnd);
+        var merged=card('Last week at a glance',gInner+'<h2 style="margin-top:16px">Patterns noticed</h2>'+pInner);
+        out=out.substring(0,gStart)+merged+out.substring(gEnd+10,pStart)+out.substring(pEnd+10);
+      }
+    }
+  }catch(e){}
+  return out;
+}}catch(e){}
+function zipEntries(buf){
+  return new Promise(function(resolve,reject){
+    try{
+      var bytes=new Uint8Array(buf),view=new DataView(buf),eocd=-1,i;
+      for(i=bytes.length-22;i>=0;i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break}}
+      if(eocd<0){reject(new Error('Not a zip file'));return}
+      var count=view.getUint16(eocd+10,true),off=view.getUint32(eocd+16,true),entries=[];
+      for(i=0;i<count;i++){
+        if(view.getUint32(off,true)!==0x02014b50)break;
+        var method=view.getUint16(off+10,true),csize=view.getUint32(off+20,true),nlen=view.getUint16(off+28,true),elen=view.getUint16(off+30,true),clen=view.getUint16(off+32,true),lho=view.getUint32(off+42,true);
+        var name=new TextDecoder().decode(bytes.subarray(off+46,off+46+nlen));
+        entries.push({name:name,method:method,csize:csize,lho:lho});
+        off+=46+nlen+elen+clen;
+      }
+      var out=[];
+      function next(idx){
+        if(idx>=entries.length){resolve(out);return}
+        var en=entries[idx];
+        if(!/\.csv$/i.test(en.name)){next(idx+1);return}
+        var lnlen=view.getUint16(en.lho+26,true),lelen=view.getUint16(en.lho+28,true);
+        var start=en.lho+30+lnlen+lelen;
+        var data=bytes.subarray(start,start+en.csize);
+        function got(text){out.push({name:en.name,text:text});next(idx+1)}
+        if(en.method===0)got(new TextDecoder().decode(data));
+        else if(en.method===8&&typeof DecompressionStream!=='undefined'){
+          new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(got,function(){next(idx+1)});
+        }else next(idx+1);
+      }
+      next(0);
+    }catch(err){reject(err)}
+  });
+}
+window.__moonlitParseZip=zipEntries;
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(!el||el.id!=='healthCsv'||!el.files||!el.files[0])return;
+  if(!/\.zip$/i.test(el.files[0].name))return;
+  el.files[0].arrayBuffer().then(function(buf){return zipEntries(buf)}).then(function(list){
+    list.forEach(function(en){try{if(window.__moonlitParseHealth)window.__moonlitParseHealth(en.text)}catch(err){}});
+    if(window.__moonlitToast)window.__moonlitToast('Health import done',list.length+' CSV file(s) from the zip were read.');
+  }).catch(function(err){
+    if(window.__moonlitToast)window.__moonlitToast('Health import failed',(err&&err.message?err.message:''+err));
+  });
 });
 try{render()}catch(e){}
 })();
