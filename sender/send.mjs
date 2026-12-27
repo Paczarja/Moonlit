@@ -101,7 +101,7 @@ if (!inQuiet(rem.quiet)) {
   const suppDone = new Set(state.suppDoneToday || []);
   for (const sp of (state.supp || [])) {
     if (sp.on === false || suppDone.has(sp.id) || !sp.time) continue;
-    if (due(sp.time)) await send(sp.name || 'Supplement', 'Supplement time: ' + (sp.name || ''), 'supp-' + sp.id + '-' + today + '-' + sp.time);
+    if (due(sp.time)) await send(sp.name || 'Supplement', 'Medicine: ' + (sp.name || ''), 'supp-' + sp.id + '-' + today + '-' + sp.time);
   }
 
   const events = state.events || [];

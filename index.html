@@ -1247,7 +1247,7 @@ function suppCheck(){
 try{var _t6=V.Today;if(_t6)V.Today=function(){
   var out='';
   try{if(ensureUi().showProg){var best=0;(S.daily||[]).forEach(function(t){var s=streak6(t.id);if(s>best)best=s});out=card('','<div class="remnote">Week so far ★ '+score(mon(date))+'% · longest streak '+best+'d</div>')}}catch(e){}
-  return out+_t6()+bodyCard();
+  return out+_t6();
 }}catch(e){}
 try{var _s6=V.Study;if(_s6)V.Study=function(){return _s6()+studyCard()}}catch(e){}
 try{var _r6=V.Reflect;if(_r6)V.Reflect=function(){var a='',b='';try{a=reflectSummary()}catch(e){}try{b=insightsCard()}catch(e){}return a+_r6()+b}}catch(e){}
@@ -1323,6 +1323,70 @@ try{
     save();
   }
 }catch(e){}
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit body merge: Water + Medicine inside Little log; glass size + health import in Settings ===== */
+(function(){
+'use strict';
+function ensureUi7(){try{if(typeof S==='undefined')return{}}catch(e){return{}} if(!S.ui||typeof S.ui!=='object')S.ui={}; return S.ui}
+function glassMl(){var v=+ensureUi7().glassMl;return v>0?v:250}
+function ensureDay7(k){if(!S.days[k])S.days[k]={done:{},top:[]}; if(!S.days[k].done)S.days[k].done={}; return S.days[k]}
+function bodySections7(){
+  try{
+    var tk=iso(new Date()),d=ensureDay7(tk),water=+d.water||0,gm=glassMl();
+    var h='<div class="lab" style="margin-top:14px">Water</div>'
+      +'<div class="row"><div class="g">'+water.toLocaleString()+' / 2,000 mL'+bar(water,2000)+'</div>'
+      +btn('z7water','+',0,'data-n="1" style="width:42px;padding:0" aria-label="Add one glass ('+gm+' ml)"')
+      +btn('z7water','−',0,'data-n="-1" style="width:42px;padding:0" aria-label="Remove one glass"')+'</div>';
+    var supps=Array.isArray(S.supp)?S.supp:[];
+    h+='<div class="lab" style="margin-top:14px">Medicine</div>';
+    if(!supps.length)h+='<p class="remnote">None yet — add yours below with a time, and you will get a reminder plus a daily tick.</p>';
+    var sd=d.suppDone||{};
+    supps.forEach(function(s){
+      var done=!!sd[s.id];
+      h+='<div class="row">'+btn('z6supptog',done?'★':'☆',done,'data-i="'+s.id+'" style="width:42px;padding:0" aria-label="Taken"')
+        +'<div class="g">'+esc(s.name)+'<div class="remnote">'+esc(s.time||'no time set')+'</div></div>'
+        +btn('z6suppdel','×',0,'data-i="'+s.id+'" aria-label="Delete medicine"')+'</div>';
+    });
+    h+='<div class="row"><div class="g"><input id="suppName" type="text" placeholder="Name (e.g. Vitamin D)" aria-label="Medicine name"></div><input id="suppTime" type="time" aria-label="Medicine time" style="width:110px"><button type="button" data-a="z6suppadd">+ Add</button></div>';
+    return h;
+  }catch(e){return''}
+}
+try{var _t7=V.Today;if(_t7)V.Today=function(){
+  var out=_t7();
+  try{
+    var ins=bodySections7();
+    var i=out.indexOf('<h2>Little log</h2>');
+    if(i>=0){var en=out.indexOf('</section>',i);out=out.substring(0,en)+ins+out.substring(en)}
+    else out+=card('Little log',ins);
+  }catch(e){}
+  return out;
+}}catch(e){}
+try{var _set7=V.Settings;if(_set7)V.Settings=function(){
+  var out=_set7();
+  try{
+    var gm=glassMl();
+    var chips=[100,200,250,350,500].map(function(m){return btn('z7glassset',m+' ml',gm===m,'data-i="'+m+'"')}).join('');
+    var h='<div class="lab">One tap of + (water)</div><div class="qrow" style="margin:6px 0">'+chips+'</div>'
+      +'<div class="row" style="margin-top:10px"><label class="file">Import health .csv<input id="healthCsv" type="file" accept=".csv,text/csv" hidden></label><span class="remnote">Samsung Health export (steps/sleep), stays on this device.</span></div>';
+    out+=card('Health data',h);
+  }catch(e){}
+  return out;
+}}catch(e){}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b)return;
+  var a=b.dataset.a;
+  if(a==='z7water'){
+    try{var d=ensureDay7(iso(new Date()));d.water=Math.max(0,(+d.water||0)+glassMl()*(+b.dataset.n||0));save()}catch(err){}
+    try{render()}catch(err){}
+  }else if(a==='z7glassset'){
+    try{var u=ensureUi7();u.glassMl=+b.dataset.i;save()}catch(err){}
+    try{render()}catch(err){}
+  }
+});
 try{render()}catch(e){}
 })();
 </script></body></html>
