@@ -1,6 +1,6 @@
 /* Moonlit service worker: offline app shell + notification actions + push-ready */
-var CACHE = 'moonlit-v4';
-var CORE = ['./', './index.html', './Moonlit%202027.html', './manifest.webmanifest', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2'];
+var CACHE = 'moonlit-v5';
+var CORE = ['./', './index.html', './Moonlit%202027.html', './manifest.webmanifest', './icons/icon-192.png?v=3', './icons/icon-512.png?v=3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -53,7 +53,7 @@ function showMoonlit(title, body, key) {
   return self.registration.showNotification(title, {
     body: body,
     tag: key || 'moonlit',
-    icon: './icons/icon-192.png?v=2',
+    icon: './icons/icon-192.png?v=3',
     data: { key: key || '', title: title, body: body }
   });
 }
