@@ -28,7 +28,7 @@ const dowMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const dow = dowMap[p.weekday];
 
 function toMin(t) { if (!t || !/^\d{2}:\d{2}$/.test(t)) return null; const a = t.split(':'); return (+a[0]) * 60 + (+a[1]); }
-function due(t) { const m = toMin(t); if (m === null) return false; const diff = nowMin - m; return diff >= 0 && diff <= 12; }
+function due(t, win) { const m = toMin(t); if (m === null) return false; const diff = nowMin - m; return diff >= 0 && diff <= (win || 120); }
 function inQuiet(q) {
   if (!q || !q.on) return false;
   const cur = p.hour + ':' + p.minute, f = q.from || '23:00', t = q.to || '08:00';
@@ -42,6 +42,7 @@ for (const k of Object.keys(state.lastSent)) { const m = k.match(/\d{4}-\d{2}-\d
 
 async function send(title, body, key) {
   if (state.lastSent[key]) return;
+  if (Array.isArray(state.firedToday) && state.firedToday.includes(key)) { state.lastSent[key] = Date.now(); changed = true; return; }
   try {
     const resp = await webpush.sendNotification(state.subscription, JSON.stringify({ title, body, key }), {
       vapidDetails: {
@@ -103,29 +104,31 @@ if (!inQuiet(rem.quiet)) {
     if (due(sp.time)) await send(sp.name || 'Supplement', 'Supplement time: ' + (sp.name || ''), 'supp-' + sp.id + '-' + today + '-' + sp.time);
   }
 
-  const dates = state.dates || [];
-  function occOf(x) {
-    const parts = String(x.date || '').split('-');
-    if (parts.length < 3) return null;
-    let cand;
-    if (x.yearly) {
-      let y = +p.year; const m = +parts[1]; let d = +parts[2];
-      const leap = (yy) => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
-      if (m === 2 && d === 29 && !leap(y)) d = 28;
-      cand = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      if (cand < today) { y++; if (m === 2 && d === 29 && !leap(y)) d = 28; cand = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
-    } else cand = x.date;
-    const diff = Math.round((Date.parse(cand + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000);
-    return { occ: cand, diff };
+  const events = state.events || [];
+  function evOccursOn(e, ymd) {
+    if (!e.d) return false;
+    if (e.rep === 'Yearly') {
+      const pp = String(e.d).split('-'); if (pp.length < 3) return false;
+      const yy = +ymd.slice(0, 4), leap = (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+      let dd = +pp[2]; if (+pp[1] === 2 && dd === 29 && !leap) dd = 28;
+      return ymd.slice(5) === String(pp[1]).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+    }
+    if (e.rep === 'Weekly' || e.rep === true) {
+      if (ymd < e.d) return false;
+      if (e.until && ymd > e.until) return false;
+      return ((Date.parse(ymd + 'T12:00:00Z') - Date.parse(e.d + 'T12:00:00Z')) / 86400000) % 7 === 0;
+    }
+    return e.d === ymd;
   }
-  for (let di = 0; di < dates.length; di++) {
-    const x = dates[di], o = occOf(x);
-    if (!o) continue;
-    const id = x.id || ('i' + di), modes = String(x.remind || 'both'), label = x.name || 'Important date';
-    if ((modes === 'both' || modes === '7d') && o.diff === 7 && due('08:00'))
-      await send('Important date in 7 days', label + ' is in 7 days (' + o.occ + ').', 'date7-' + id + '-' + o.occ);
-    if ((modes === 'both' || modes === '1d') && o.diff === 1 && due('08:00'))
-      await send('Important date tomorrow', label + ' is tomorrow (' + o.occ + ').', 'date1-' + id + '-' + o.occ);
+  for (let ei = 0; ei < events.length; ei++) {
+    const e = events[ei], leadMap = { '1 day before': 1, '2 days before': 2, '7 days before': 7 };
+    const lead = leadMap[String(e.remind || 'No reminder')];
+    if (!lead) continue;
+    const target = addDaysStr(today, lead);
+    if (!evOccursOn(e, target)) continue;
+    if (nowMin < 480) continue;
+    const id = e.id || ('ev' + ei);
+    await send(e.t || 'Plan reminder', (lead === 1 ? 'Tomorrow: ' : 'In ' + lead + ' days: ') + (e.t || 'your plan') + (e.time ? ' at ' + e.time : ''), 'ev-' + id + '-' + target + '-lead' + lead);
   }
 
   const custom = rem.custom || [];
