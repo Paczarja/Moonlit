@@ -126,7 +126,7 @@ let DB,UID,rt,last,gt='2027',ed=0,pa=0,openM={},openT={},copy='';
 const TY={Work:'☕',Uni:'💫',Exam:'🔮','Self-care':'🌸',Important:'❤️',Trip:'✈️'};
 function examMode(k){const x=(S.exams||[]).filter(e=>e.d&&(e.type||'Exam')==='Exam');return x.length?x.some(e=>e.d>=k&&e.d<=add(k,9)):k>='2027-01-20'&&k<='2027-02-05'}
 const evs=k=>[...evs0(k),...(S.trips||[]).filter(t=>t.from&&k>=t.from&&k<=(t.to||t.from)).map(t=>({t:t.name,type:'Trip',virtual:1}))],evs0=k=>(S.events||[]).map((e,i)=>({...e,i})).filter(e=>{if(e.d===k)return true;if((e.rep==='Weekly'||e.rep===true)&&k>e.d&&k<=(e.until||'2027-12-31')&&Math.round((D(k)-D(e.d))/864e5)%7===0)return true;if(e.rep==='Yearly'){const p=String(e.d||'').split('-');if(p.length<3)return false;let dd=+p[2];const y=+k.slice(0,4),leap=(y%4===0&&y%100!==0)||y%400===0;if(+p[1]===2&&dd===29&&!leap)dd=28;return k.slice(5)===String(p[1]).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}return false}).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-const evRow=(e,x=1)=>`<div class="row"><span>${TY[e.type]||'❤️'}</span><div class="g">${esc(e.t)}<div class="mut">${esc(e.time||'')}${e.rep?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','✎',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`;
+const evRow=(e,x=1)=>`<div class="row"><span>${TY[e.type]||'❤️'}</span><div class="g">${esc(e.t)}<div class="mut">${esc(e.time||'')}${e.rep==='Yearly'?' · yearly':(e.rep==='Weekly'||e.rep===true)?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','✎',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`;
 const sel=(p,v,o)=>`<select data-p="${p}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
 const tog=(a,i,open,title,h='h2')=>`<button class="tog" data-a="${a}" data-i="${i}" aria-expanded="${!!open}"><${h}>${title}</${h}><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${open?'M6 9l6 6 6-6':'M9 6l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
 function form(){const n=S['@n']||{};return card(n.id?'Edit plan':'Add a plan',inp('@n.t',n.t,'text','placeholder="What should you remember?"')+`<div class="row">${inp('@n.d',n.d||date,'date','aria-label="Date"')}${inp('@n.time',n.time,'time','aria-label="Time, optional"')}</div><div class="row">${sel('@n.type',n.type,Object.keys(TY))}${sel('@n.rep',n.rep,['Once','Weekly','Yearly'])}</div><div class="row"><span class="mut">Remind me</span>${sel('@n.remind',n.remind||'No reminder',['No reminder','1 day before','2 days before','7 days before'])}</div>${n.rep==='Weekly'?`<label class="row"><span class="mut">Until</span>${inp('@n.until',n.until,'date')}</label>`:''}<div class="row">${btn('zev',n.id?'Save changes':'+ Add to calendar',1)}${n.id?btn('zcancel','Cancel',0):''}</div>${n.id&&n.rep==='Weekly'?'<p class="mut">Changes apply to every repeat.</p>':''}`)}
@@ -709,7 +709,7 @@ function pushStateObj(){
     supp:(S.supp||[]).filter(function(x){return x.on!==false}).map(function(x){return{id:x.id,name:x.name,time:x.time||''}}),
     suppDoneToday:Object.keys(d.suppDone||{}).filter(function(k){return d.suppDone[k]}),
     events:(S.events||[]).map(function(x){return{id:x.id||'',t:x.t||'',d:x.d||'',time:x.time||'',type:x.type||'',rep:x.rep,remind:x.remind||'No reminder'}}),
-    firedToday:Object.keys(((window.__moonlitNorm?window.__moonlitNorm():{}).fired)||{}).filter(function(k){return k.indexOf(iso(new Date()))>=0}),
+    firedToday:Object.keys(((window.__moonlitNorm?window.__moonlitNorm():{}).fired)||{}).filter(function(k){var t=iso(new Date());return k.indexOf(t)>=0||k.indexOf(add(t,1))>=0}),
     lastSent:{}
   };
 }
@@ -906,7 +906,7 @@ document.addEventListener('click',function(e){
   if(!b||b.dataset.a!=='totask')return;
   try{
     var i=+b.dataset.i,top=day(date).top||[];
-    var free=top.some(function(v){return!v});
+    var free=[0,1,2].some(function(x){return!top[x]});
     if(free&&S.thoughts[i]){S.thoughts[i].pri=true;save()}
   }catch(err){}
 },true);
@@ -916,15 +916,16 @@ document.addEventListener('click',function(e){
   if(b.dataset.a==='totask'){
     try{
       var i=+b.dataset.i,top=day(date).top||[];
-      var free=top.some(function(v){return!v});
+      var free=[0,1,2].some(function(x){return!top[x]});
       /* core handler already added it and set the top status text; mark + clear that text */
       if(free){try{if(S.thoughts[i])S.thoughts[i].pri=true}catch(err){} msg=''; try{save()}catch(err){}}
     }catch(err){}
   }else if(b.dataset.a==='tab'){try{msg=''}catch(err){}}
 });
 /* Meals: week range header + prev/next, today highlighted, grouped shopping */
-var mealWeek=null;
+var mealWeek=null,shopDraftItem='',shopDraftGroup='';
 function mealWeekStart(){return mealWeek||mon(iso(new Date()))}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='shopNewItem')shopDraftItem=e.target.value;else if(e.target&&e.target.id==='shopNewGroup')shopDraftGroup=e.target.value});
 function mealsView(){
   var mw=mealWeekStart(),end=add(mw,6),today=iso(new Date()),cur=mon(today);
   var f=function(k){return D(k).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
@@ -951,7 +952,7 @@ function mealsView(){
   });
   order=[''].concat(order.filter(function(c){return c!==''}));
   var shop='';
-  shop+='<div class="row"><div class="g"><input id="shopNewItem" type="text" placeholder="New item" aria-label="New shopping item"></div><input id="shopNewGroup" type="text" placeholder="meal / group (optional)" style="width:140px" aria-label="Meal or group for new item"><button type="button" data-a="z5gadd2">+ Add</button></div>';
+  shop+='<div class="row"><div class="g"><input id="shopNewItem" type="text" value="'+esc(shopDraftItem)+'" placeholder="New item" aria-label="New shopping item"></div><input id="shopNewGroup" type="text" value="'+esc(shopDraftGroup)+'" placeholder="meal / group (optional)" style="width:140px" aria-label="Meal or group for new item"><button type="button" data-a="z5gadd2">+ Add</button></div>';
   order.forEach(function(c){
     var idxs=map[c]||[];
     shop+='<div class="lab" style="margin:12px 0 4px">'+(c===''?'Shopping list':esc(c))+'</div>';
@@ -1018,7 +1019,7 @@ document.addEventListener('click',function(e){
   }else if(a==='z5gadd2'){
     var itEl=document.getElementById('shopNewItem'),grEl=document.getElementById('shopNewGroup');
     var tv=itEl?itEl.value.trim():'',gv=grEl?grEl.value.trim():'';
-    if(tv){try{S.grocery.push({t:tv,cat:gv,ok:false});save()}catch(err){} try{render()}catch(err){}}
+    if(tv){try{S.grocery.push({t:tv,cat:gv,ok:false});shopDraftItem='';shopDraftGroup='';save()}catch(err){} try{render()}catch(err){}}
   }else if(a==='z5gadd'){
     try{S.grocery.push({t:'',cat:b.dataset.i||'',ok:false});save()}catch(err){}
     try{render()}catch(err){}
@@ -1070,11 +1071,11 @@ function bodyCard(){
     return card('Body today',h);
   }catch(e){return''}
 }
-var studyMin=25;
+var studyMin=25,studySubjDraft='';
 function studyCard(){
   try{
     var tk=tk6(),log=arr6('studyLog');
-    var h='<div class="row"><div class="g"><input id="studySubj" type="text" placeholder="Subject" aria-label="Study subject"></div></div>'
+    var h='<div class="row"><div class="g"><input id="studySubj" type="text" value="'+esc(studySubjDraft)+'" placeholder="Subject" aria-label="Study subject"></div></div>'
       +'<div class="qrow" style="margin:8px 0">'+[15,25,45,60].map(function(m){return btn('z6studymin',m+' min',studyMin===m,'data-i="'+m+'"')}).join('')
       +btn('z6studyadd','+ Add session',1)+'</div>';
     var todays=[];
@@ -1282,10 +1283,10 @@ document.addEventListener('click',function(e){
     if(nv){try{arr6('supp').push({id:'s'+Date.now(),name:nv,time:tm?tm.value:'',on:true});save()}catch(err){}try{render()}catch(err){}}
   }
   else if(a==='z6suppdel'){try{var sl=arr6('supp');for(var j=0;j<sl.length;j++)if(sl[j].id===i){sl.splice(j,1);break}save()}catch(err){}try{render()}catch(err){}}
-  else if(a==='z6studymin'){studyMin=+i;try{render()}catch(err){}}
+  else if(a==='z6studymin'){var sjEl=document.getElementById('studySubj');if(sjEl)studySubjDraft=sjEl.value;studyMin=+i;try{render()}catch(err){}}
   else if(a==='z6studyadd'){
     var sj=document.getElementById('studySubj'),sv=sj?sj.value.trim():'';
-    if(sv){try{arr6('studyLog').push({d:tk6(),subj:sv,min:studyMin});save()}catch(err){}try{render()}catch(err){}}
+    if(sv){try{arr6('studyLog').push({d:tk6(),subj:sv,min:studyMin});studySubjDraft='';save()}catch(err){}try{render()}catch(err){}}
   }
   else if(a==='z6studydel'){try{arr6('studyLog').splice(+i,1);save()}catch(err){}try{render()}catch(err){}}
   else if(a==='z6dateadd'){try{arr6('dates').push({id:'d'+Date.now(),name:'',date:tk6(),yearly:true,remind:'both'});save()}catch(err){}try{render()}catch(err){}}
@@ -1469,6 +1470,54 @@ document.addEventListener('change',function(e){
     if(window.__moonlitToast)window.__moonlitToast('Health import failed',(err&&err.message?err.message:''+err));
   });
 });
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit planner event reminders in-app (same keys as the push sender) ===== */
+(function(){
+'use strict';
+function evOccurs9(e,ymd){
+  if(!e.d)return false;
+  if(e.rep==='Yearly'){
+    var pp=String(e.d).split('-');if(pp.length<3)return false;
+    var yy=+ymd.slice(0,4),leap=(yy%4===0&&yy%100!==0)||yy%400===0,dd=+pp[2];
+    if(+pp[1]===2&&dd===29&&!leap)dd=28;
+    return ymd.slice(5)===String(pp[1]).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+  }
+  if(e.rep==='Weekly'||e.rep===true){
+    if(ymd<e.d)return false;
+    if(e.until&&ymd>e.until)return false;
+    return Math.round((D(ymd)-D(e.d))/86400000)%7===0;
+  }
+  return e.d===ymd;
+}
+function evCheck(){
+  try{
+    var now=new Date();
+    if(now.getHours()*60+now.getMinutes()<480)return;
+    var tk=iso(now);
+    (S.events||[]).forEach(function(e,ei){
+      var leadMap={'1 day before':1,'2 days before':2,'7 days before':7};
+      var lead=leadMap[String(e.remind||'No reminder')];
+      if(!lead)return;
+      var target=add(tk,lead);
+      if(!evOccurs9(e,target))return;
+      if(window.__moonlitFire)window.__moonlitFire(e.t||'Plan reminder',(lead===1?'Tomorrow: ':'In '+lead+' days: ')+(e.t||'your plan')+(e.time?' at '+e.time:''),'ev-'+(e.id||('ev'+ei))+'-'+target+'-lead'+lead);
+    });
+  }catch(e){}
+}
+var searchDraft='';
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='remSearchInput')searchDraft=e.target.value});
+try{
+  var obs9=new MutationObserver(function(){
+    var el=document.getElementById('remSearchInput');
+    if(el&&searchDraft&&el.value!==searchDraft){el.value=searchDraft;el.dispatchEvent(new Event('input',{bubbles:true}))}
+  });
+  obs9.observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+setInterval(evCheck,60000);
+setTimeout(evCheck,2500);
 try{render()}catch(e){}
 })();
 </script></body></html>
