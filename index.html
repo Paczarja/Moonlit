@@ -324,7 +324,7 @@ if(S.theme)document.documentElement.dataset.theme=S.theme;render()})();
 (function(){
 'use strict';
 var css=document.createElement('style');
-css.textContent='#remToast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99;max-width:min(92vw,480px);background:var(--sheet,#fbf7ff);color:var(--ink,#35285c);border:1px solid var(--line,rgba(122,104,196,.35));border-radius:18px;padding:14px 16px;box-shadow:0 12px 32px rgba(20,10,60,.35);cursor:pointer}#remToast b{display:block;margin-bottom:2px}.remrow input[type=time]{width:108px;flex:none}.remnote{font-size:12px;color:var(--mut)}';
+css.textContent='#remToast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99;max-width:min(92vw,480px);background:linear-gradient(135deg,#2a2255,#5b21b6 58%,#9d174d);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:11px 14px;box-shadow:0 12px 32px rgba(20,10,60,.45);cursor:pointer}#remToast b{display:block;margin-bottom:2px}.remrow input[type=time]{width:108px;flex:none}.remnote{font-size:12px;color:var(--mut)}';
 document.head.appendChild(css);
 function remDef(){return{on:true,morning:{on:true,t:'08:00'},habits:{on:true,t:'20:00'},evening:{on:false,t:'21:30'},bed:{on:false,t:'22:30'},sunday:{on:false,t:'19:00'},exams:{on:true},quiet:{on:false,from:'23:00',to:'08:00'},custom:[{t:'Drink water and stretch',time:'15:00',rep:'daily',date:'',on:true}],fired:{},snoozes:[]}}
 function norm(){if(typeof S==='undefined')return null;if(!S.rem||typeof S.rem!=='object')S.rem=remDef();var d=remDef();Object.keys(d).forEach(function(k){if(S.rem[k]===undefined)S.rem[k]=d[k]});['morning','habits','evening','bed','sunday','exams','quiet'].forEach(function(k){if(!S.rem[k]||typeof S.rem[k]!=='object')S.rem[k]=d[k]});if(!Array.isArray(S.rem.custom))S.rem.custom=[];if(!Array.isArray(S.rem.snoozes))S.rem.snoozes=[];if(!S.rem.fired||typeof S.rem.fired!=='object')S.rem.fired={};return S.rem}
@@ -386,17 +386,14 @@ function toast(title,bodyText,key){
   var d=document.createElement('div');d.id='remToast';d.setAttribute('role','alert');
   var b=document.createElement('b');b.textContent=title;
   var s=document.createElement('span');s.textContent=bodyText;
-  var row=document.createElement('div');row.style.cssText='margin-top:8px;display:flex;gap:8px;flex-wrap:wrap';
-  var b1=document.createElement('button');b1.type='button';b1.textContent='Did the tiny version';
-  b1.addEventListener('click',function(ev){ev.stopPropagation();tinyDone(key);if(d.parentNode)d.remove()});
-  var b2=document.createElement('button');b2.type='button';b2.textContent='Snooze 15 min';
+  var row=document.createElement('div');row.style.cssText='margin-top:7px;display:flex;gap:8px;flex-wrap:wrap';
+  var b2=document.createElement('button');b2.type='button';b2.textContent='Snooze 15 min';b2.style.cssText='background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5);padding:5px 12px;font-size:13px';
   b2.addEventListener('click',function(ev){ev.stopPropagation();snoozeAdd(title,bodyText);b2.textContent='Snoozed';setTimeout(function(){if(d.parentNode)d.remove()},800)});
-  row.appendChild(b1);row.appendChild(b2);
-  var n=document.createElement('div');n.className='remnote';n.textContent='Tap elsewhere to open Today.';
-  d.appendChild(b);d.appendChild(s);d.appendChild(row);d.appendChild(n);
+  row.appendChild(b2);
+  d.appendChild(b);d.appendChild(s);d.appendChild(row);
   d.addEventListener('click',function(){try{tab='Today';render()}catch(e){}d.remove()});
   document.body.appendChild(d);
-  setTimeout(function(){if(d.parentNode)d.remove()},25000);
+  setTimeout(function(){if(d.parentNode)d.remove()},15000);
 }
 function fire(title,bodyText,key,force){
   var r=norm();if(!r)return;
@@ -596,7 +593,7 @@ function doSearch(q){
   }).join('');
 }
 function searchCard(){
-  return card('Search everything','<input id="remSearchInput" type="search" placeholder="Search memories, answers, thoughts, books, goals..." aria-label="Search Moonlit" style="width:100%"><div id="remSearchResults" style="margin-top:6px"></div>');
+  return card('Search','<input id="remSearchInput" type="search" placeholder="Search memories, answers, thoughts, books, goals..." aria-label="Search Moonlit" style="width:100%"><div id="remSearchResults" style="margin-top:6px"></div>');
 }
 function interfaceCard(){
   var u=ui(),n;
@@ -980,7 +977,7 @@ function takeCard(html,title){
   end+=10;
   return{html:html.substring(0,start)+html.substring(end),seg:html.substring(start,end)};
 }
-var SET_TITLES=['Settings','Backup','Reminders & notifications','Search everything','Gentle interface','Closed-app push (phone)'];
+var SET_TITLES=['Settings','Backup','Reminders & notifications','Search','Gentle interface','Closed-app push (phone)'];
 var setSegs=null;
 function extractSegs(html){
   var segs={};
@@ -995,15 +992,13 @@ try{var _m5=V.More;if(_m5)V.More=function(){
   return ex.html+entry;
 }}catch(e){}
 V.Settings=function(){
-  var segs=setSegs;
-  if(!segs){
-    try{segs=extractSegs(_m5()).segs}catch(e){segs={}}
-  }
+  var segs=null;
+  try{segs=extractSegs(_m5()).segs}catch(e){segs=setSegs||{}}
   var h=card('',btn('tab','‹ Back to More',0,'data-i="More"'));
+  if(segs['Search'])h+=collapseCard(segs['Search'],'Search','setSearch');
   if(segs['Reminders & notifications'])h+=collapseCard(segs['Reminders & notifications'],'Reminders & notifications','setRem');
   if(segs['Closed-app push (phone)'])h+=collapseCard(segs['Closed-app push (phone)'],'Closed-app push (phone)','setPush');
   if(segs['Gentle interface'])h+=collapseCard(segs['Gentle interface'],'Gentle interface','setIface');
-  if(segs['Search everything'])h+=collapseCard(segs['Search everything'],'Search everything','setSearch');
   h+=card('Appearance','<div class="chips">'+btn('theme','☾ / ☀ Light or dark',0)+'</div>');
   if(segs['Backup'])h+=segs['Backup'];
   return h;
@@ -1247,9 +1242,7 @@ function suppCheck(){
     });
   }catch(e){}
 }
-try{TABS.push('Dates')}catch(e){}
-try{NAME.Dates='Important dates'}catch(e){}
-V.Dates=function(){return datesView()};
+/* Important dates live in Planner now (no separate tab) */
 try{var _t6=V.Today;if(_t6)V.Today=function(){
   var out='';
   try{if(ensureUi().showProg){var best=0;(S.daily||[]).forEach(function(t){var s=streak6(t.id);if(s>best)best=s});out=card('','<div class="remnote">Week so far ★ '+score(mon(date))+'% · longest streak '+best+'d</div>')}}catch(e){}
@@ -1257,24 +1250,51 @@ try{var _t6=V.Today;if(_t6)V.Today=function(){
 }}catch(e){}
 try{var _s6=V.Study;if(_s6)V.Study=function(){return _s6()+studyCard()}}catch(e){}
 try{var _r6=V.Reflect;if(_r6)V.Reflect=function(){var a='',b='';try{a=reflectSummary()}catch(e){}try{b=insightsCard()}catch(e){}return a+_r6()+b}}catch(e){}
-try{var _p6=V.Planner;if(_p6)V.Planner=function(){var out=_p6();try{if(view==='Month')out+=card('',btn('z6print','Print this month',0))}catch(e){}return out}}catch(e){}
-try{var _m6=V.More;if(_m6)V.More=function(){
-  var out=_m6();
+try{var _p6=V.Planner;if(_p6)V.Planner=function(){
+  var out=_p6();
   try{
-    var entry=card('',btn('tab','Important dates',0,'data-i="Dates" style="min-height:56px;font-size:16px;width:100%"'));
-    var i=out.indexOf('data-i="Settings"');
-    if(i>=0){var st=out.lastIndexOf('<section class="card',i);out=out.substring(0,st)+entry+out.substring(st)}
-    else out+=entry;
+    if(view==='Month')out+=card('',btn('z6print','Print this month',0));
+    if(view==='Month'||view==='Week'){
+      try{
+        var seen={},list=arr6('dates');
+        list.forEach(function(x){
+          var occs=[];
+          if(x.yearly){
+            var pp=String(x.date||'').split('-');
+            if(pp.length<3)return;
+            var base=view==='Month'?date.slice(0,8)+'01':mon(date);
+            for(var off=0;off<2;off++){
+              var ref=add(base,off*28),yy=+ref.slice(0,4),mm=+ref.slice(5,7),dd=+pp[2];
+              var leap=(yy%4===0&&yy%100!==0)||yy%400===0;
+              if(mm===2&&dd===29&&!leap(yy))dd=28;
+              occs.push(yy+'-'+p26(mm)+'-'+p26(dd));
+            }
+          }else if(x.date)occs.push(x.date);
+          occs.forEach(function(occ){
+            if(seen[occ])return;seen[occ]=1;
+            var re=new RegExp('(<button[^>]*data-i="'+occ+'"[^>]*>)([\\s\\S]*?)(</button>)');
+            out=out.replace(re,'$1$2 ✦$3');
+          });
+        });
+      }catch(e){}
+      out+=datesView();
+    }
   }catch(e){}
   return out;
 }}catch(e){}
+/* Dates entry removed from More - dates are edited inside Planner */
 try{var _set6=V.Settings;if(_set6)V.Settings=function(){
   var out=_set6();
   try{
     var u=ensureUi();
     var row='<div class="srow"><div class="g">Show progress numbers<div class="remnote">Week % and best streak on Today. Streak counts always live in 2027 Streaks.</div></div>'+btn('z6prog',u.showProg?'On':'Off',!!u.showProg)+'</div>';
     var i=out.indexOf('<h2>Gentle interface</h2>');
-    if(i>=0){var en=out.indexOf('</section>',i);out=out.substring(0,en)+row+out.substring(en)}
+    if(i>=0){
+      var en=out.indexOf('</section>',i);
+      var cd=out.lastIndexOf('</div>',en-1);
+      var at=(cd>i?cd:en);
+      out=out.substring(0,at)+row+out.substring(at);
+    }
   }catch(e){}
   return out;
 }}catch(e){}
