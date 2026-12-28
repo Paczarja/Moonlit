@@ -1987,23 +1987,22 @@ function countdowns14(){
   out.sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   return out.slice(0,3).map(function(o){
     var days=Math.round((D(o.date)-D(tk))/86400000);
-    return '<span class="remnote" style="border:1px solid var(--line);border-radius:99px;padding:3px 9px;display:inline-block;margin:2px;font-size:11px">'+esc(o.label)+' · '+(days===0?'today':days===1?'tomorrow':'in '+days+'d')+'</span>';
-  }).join('');
+    return esc(o.label)+' · '+(days===0?'today':days===1?'tomorrow':'in '+days+'d');
+  }).join(' &nbsp;✦&nbsp; ');
 }
 function boardView(){
   try{
     var b=board14(),tk=iso(new Date()),dark=(b.era==='soft'||b.era==='sunshine')?'#35285c':'#ffffff';
-    var eraDots=Object.keys(ERAS).map(function(k){return '<button type="button" data-a="z14era" data-i="'+k+'" aria-label="Era '+k+'" title="'+k+'" style="width:22px;height:22px;border-radius:50%;padding:0;background:'+ERAS[k]+';border:'+(b.era===k?'2px solid #fff':'1px solid rgba(128,128,128,.35)')+';box-shadow:'+(b.era===k?'0 0 0 2px rgba(122,104,196,.55)':'none')+'"></button>'}).join('');
-    var head='<div style="background:'+ERAS[b.era]+';color:'+dark+';border-radius:18px;padding:14px 16px 18px;text-align:center">'
-      +'<div style="display:flex;justify-content:flex-end;gap:7px;margin-bottom:16px">'+eraDots+'</div>'
-      +inp('board.word',b.word,'text','placeholder="My word of 2027" style="background:transparent;border:none;color:inherit;text-align:center;font-size:26px;font-weight:700;width:100%" aria-label="Word of the year"')
-      +inp('board.goal',b.goal,'text','placeholder="My biggest 2027 goal" style="background:transparent;border:none;color:inherit;text-align:center;font-size:15px;width:100%;margin-top:2px" aria-label="Biggest 2027 goal"')
-      +'<div style="margin-top:12px;font-size:11px">'+countdowns14()+'</div></div>';
+    var head='<div style="text-align:center;padding:10px 4px 4px">'
+      +inp('board.word',b.word,'text','placeholder="My word of 2027" style="background:transparent;border:none;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:30px;font-weight:600;width:100%;color:var(--ink)" aria-label="Word of the year"')
+      +'<div style="color:var(--a);font-size:13px;margin:2px 0 6px">✦ ✦ ✦</div>'
+      +inp('board.goal',b.goal,'text','placeholder="My biggest 2027 goal" style="background:transparent;border:none;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:16px;width:100%;color:var(--mut)" aria-label="Biggest 2027 goal"')
+      +'<div style="margin-top:10px;font-size:12px;color:var(--mut)">'+countdowns14()+'</div></div>';
     /* 9-area grid */
     var cells='';
     for(var ci=0;ci<9;ci++){
       if(ci===4){
-        cells+='<div style="background:'+ERAS[b.era]+';color:'+dark+';border-radius:14px;padding:10px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;min-height:64px">'+esc(b.goal||'My 2027 goal')+'</div>';
+        cells+='<div style="background:linear-gradient(135deg,#7a68c4,#9d7bd8);color:#fff;border-radius:14px;padding:10px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;min-height:64px">'+esc(b.goal||'My 2027 goal')+'</div>';
       }else{
         var ai=ci<4?ci:ci-1,gs=(S.goals||[]).filter(function(g){return g.area===ai}),pct=0;
         if(gs.length){var sm=0;gs.forEach(function(g){sm+=g.t?Math.min(1,(+g.v||0)/(+g.t||1)):0});pct=Math.round(sm/gs.length*100)}
@@ -2050,10 +2049,10 @@ function boardView(){
       if(wid){try{wsrc=localStorage.getItem('ph'+wid)||''}catch(e){}}
       var wdate=add('2027-01-04',wi*7);
       weeks+=wsrc
-        ?'<button data-a="z14week" data-i="'+wi+'" aria-label="Week '+(wi+1)+' photo" title="Week '+(wi+1)+' · '+wdate+'" style="padding:0;min-width:0;border-radius:8px;overflow:hidden;aspect-ratio:1"><img src="'+wsrc+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>'
-        :'<button data-a="z14week" data-i="'+wi+'" aria-label="Add photo for week '+(wi+1)+'" title="Week '+(wi+1)+' · '+wdate+'" style="aspect-ratio:1;min-width:0;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:10px;padding:0">'+(wi+1)+'</button>';
+        ?'<button data-a="z14week" data-i="'+wi+'" aria-label="Week '+(wi+1)+' photo" title="Week '+(wi+1)+' · '+wdate+'" style="padding:0;width:100%;min-width:0;min-height:0;border-radius:10px;overflow:hidden;aspect-ratio:1"><img src="'+wsrc+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>'
+        :'<button data-a="z14week" data-i="'+wi+'" aria-label="Add photo for week '+(wi+1)+'" title="Week '+(wi+1)+' · '+wdate+'" style="aspect-ratio:1;width:100%;min-width:0;min-height:0;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:11px;padding:0;display:flex;align-items:center;justify-content:center">'+(wi+1)+'</button>';
     }
-    var weeksCard='<div style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:8px">'+weeks+'</div><input id="boardWeekInput" type="file" accept="image/*" hidden><p class="remnote">Tap a week to add or replace its photo. Weeks start Mon 4 Jan 2027.</p>';
+    var weeksCard='<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:10px">'+weeks+'</div><input id="boardWeekInput" type="file" accept="image/*" hidden><p class="remnote">Tap a week to add or replace its photo. Weeks start Mon 4 Jan 2027.</p>';
     /* letter */
     var L=b.letter,letter='';
     if(!L.sealed){
@@ -2068,12 +2067,41 @@ function boardView(){
         +'<textarea id="letterBody" aria-label="Letter body" style="width:100%;min-height:130px">'+esc(L.body||'')+'</textarea>'
         +btn('z14lettersave','Save changes',1);
     }
+    var QUOTES14=[
+      'Even the moon passes through phases to return to full — healing takes time.',
+      'Small steps, done often, become a different life.',
+      'You do not have to be loud to be growing roots.',
+      'Rest is also progress; the moon does not apologise for waning.',
+      'Start where you are. The year is long, and so are you.',
+      'Discipline is choosing what you want most over what you want now.',
+      'Your future self is watching this ordinary Tuesday. Make her proud, gently.',
+      'Done is a place. Perfect is a moving target.',
+      'One page, one walk, one kind word at a time.',
+      'Become the person your dreams assume you already are.',
+      'Energy follows evidence — collect small proofs daily.',
+      'A calm mind plans better than a hurried one.',
+      'Let your habits be the quiet architecture of your year.',
+      'You are allowed to begin again at any hour of any day.',
+      'Softness is not the opposite of strength.',
+      'What you repeat daily is what you become yearly.',
+      'Tend your life like a garden, not a race.',
+      'The work compounds in the days nobody claps.',
+      'Be patient with yourself; becoming takes seasons.',
+      'Aim for honest progress, not theatrical perfection.',
+      'Your attention is your life — spend it like it matters.',
+      'Grow through what you go through, at moon pace.',
+      'One brave small thing before noon changes the whole day.',
+      'Make today kind, clear and a little bit brave.'
+    ];
+    var qd=Math.floor((D(tk)-D('2027-01-01'))/86400000);
+    var qi=((qd%QUOTES14.length)+QUOTES14.length)%QUOTES14.length;
+    var quoteCard='<section class="card" style="text-align:center;padding:22px 18px"><div style="font-size:20px;color:var(--a)">☾</div><p style="font-family:Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;margin:8px 0 6px">“'+esc(QUOTES14[qi])+'”</p><p class="mut" style="font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin:0">Quote for today</p></section>';
     var bo=(S.ui&&S.ui.boardOpen)||{};
     var togHead=function(key,title){return '<button class="tog" data-a="z15btog" data-i="'+key+'" aria-expanded="'+!!bo[key]+'"><h2>'+title+'</h2><span class="chev">›</span></button>'};
-    var bingoSec='<section class="card"><div class="row"><h2 style="flex:1;margin:0">2027 Bingo</h2>'+btn('z14bingoedit','✎',editB,'aria-label="Edit bingo squares" style="width:36px;height:36px;padding:0;border-radius:50%;flex:none"')+'</div>'+bingo+'</section>';
+    var bingoSec='<section class="card"><div class="row" style="align-items:flex-start"><h2 style="flex:1;margin:0">2027 Bingo</h2>'+btn('z14bingoedit','✎',editB,'aria-label="Edit bingo squares" style="width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:12px;flex:none;align-self:flex-start;font-size:16px"')+'</div>'+bingo+'</section>';
     var photosSec='<section class="card">'+togHead('photos','One photo per week')+(bo.photos?weeksCard:'')+'</section>';
     var letterSec='<section class="card">'+togHead('letter','Letter to future me')+(bo.letter?letter:'')+'</section>';
-    return card('2027 Board',head)
+    return card('2027 Board',head)+quoteCard
       +card('Nine areas, one year',grid)
       +card('Vision collage',collage)
       +bingoSec+photosSec+letterSec;
