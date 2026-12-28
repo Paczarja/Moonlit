@@ -125,7 +125,7 @@ if(!keep||a!=='')render();if(keep)save()});
 let DB,UID,rt,last,gt='2027',ed=0,pa=0,openM={},openT={},copy='';
 const TY={Work:'☕',Uni:'💫',Exam:'🔮','Self-care':'🌸',Important:'❤️',Trip:'✈️'};
 function examMode(k){const x=[...(S.exams||[]),...(S.events||[]).filter(e=>e.type==='Exam')].filter(e=>e.d&&(e.type||'Exam')==='Exam');return x.length?x.some(e=>e.d>=k&&e.d<=add(k,9)):k>='2027-01-20'&&k<='2027-02-05'}
-const evs=k=>[...evs0(k),...(S.exams||[]).filter(e=>e.d===k).map(e=>{const ty=(e.type==='Assignment'||e.type==='Presentation'||e.type==='Project')?'Uni':'Exam';return{t:e.t||'Deadline',time:e.time||'',end:e.end||'',type:ty,virtual:1}}),...(S.trips||[]).filter(t=>t.from&&k>=t.from&&k<=(t.to||t.from)).map(t=>({t:t.name,type:'Trip',virtual:1}))],evs0=k=>(S.events||[]).map((e,i)=>({...e,i})).filter(e=>{if(e.d===k)return true;if((e.rep==='Weekly'||e.rep===true)&&k>e.d&&k<=(e.until||'2027-12-31')&&Math.round((D(k)-D(e.d))/864e5)%7===0)return true;if(e.rep==='Yearly'){const p=String(e.d||'').split('-');if(p.length<3)return false;let dd=+p[2];const y=+k.slice(0,4),leap=(y%4===0&&y%100!==0)||y%400===0;if(+p[1]===2&&dd===29&&!leap)dd=28;return k.slice(5)===String(p[1]).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}return false}).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const evs=k=>[...evs0(k),...(S.exams||[]).filter(e=>e.d===k).map(e=>{const ty='Exam';return{t:e.t||'Deadline',time:e.time||'',end:e.end||'',type:ty,virtual:1}}),...(S.trips||[]).filter(t=>t.from&&k>=t.from&&k<=(t.to||t.from)).map(t=>({t:t.name,type:'Trip',virtual:1}))],evs0=k=>(S.events||[]).map((e,i)=>({...e,i})).filter(e=>{if(e.d===k)return true;if((e.rep==='Weekly'||e.rep===true)&&k>e.d&&k<=(e.until||'2027-12-31')&&Math.round((D(k)-D(e.d))/864e5)%7===0)return true;if(e.rep==='Yearly'){const p=String(e.d||'').split('-');if(p.length<3)return false;let dd=+p[2];const y=+k.slice(0,4),leap=(y%4===0&&y%100!==0)||y%400===0;if(+p[1]===2&&dd===29&&!leap)dd=28;return k.slice(5)===String(p[1]).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}return false}).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const evRow=(e,x=1)=>`<div class="row"><span>${TY[e.type]||'❤️'}</span><div class="g">${esc(e.t)}<div class="mut">${esc(e.time?(e.end?e.time+'–'+e.end:e.time):(e.end?'till '+e.end:''))}${e.rep==='Yearly'?' · yearly':(e.rep==='Weekly'||e.rep===true)?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','✎',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`;
 const sel=(p,v,o)=>`<select data-p="${p}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
 const tog=(a,i,open,title,h='h2')=>`<button class="tog" data-a="${a}" data-i="${i}" aria-expanded="${!!open}"><${h}>${title}</${h}><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${open?'M6 9l6 6 6-6':'M9 6l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
@@ -1264,7 +1264,7 @@ try{var _t6=V.Today;if(_t6)V.Today=function(){
   try{if(ensureUi().showProg){var best=0;(S.daily||[]).forEach(function(t){var s=streak6(t.id);if(s>best)best=s});out=card('','<div class="remnote">Week so far ★ '+score(mon(date))+'% · longest streak '+best+'d</div>')}}catch(e){}
   return out+_t6();
 }}catch(e){}
-try{var _s6=V.Study;if(_s6)V.Study=function(){var out=_s6();return (S.st||'Deadlines')==='Study log'?studyCard():out}}catch(e){}
+try{var _s6=V.Study;if(_s6)V.Study=function(){var out=_s6();if((S.st||'Deadlines')==='Study log'){var ce=out.indexOf('</div>');return (ce>=0?out.substring(0,ce+6):'')+studyCard()}return out}}catch(e){}
 try{var _r6=V.Reflect;if(_r6)V.Reflect=function(){var a='',b='';try{a=reflectSummary()}catch(e){}try{b=insightsCard()}catch(e){}return a+_r6()+b}}catch(e){}
 /* print button removed by user request */
 /* Dates entry removed from More - dates are edited inside Planner */
@@ -1840,15 +1840,18 @@ function listsView(){
     var lists=listsArr();
     var h='<div class="row"><div class="g"><input id="newListTitle" type="text" placeholder="New list name (e.g. Small goals)" aria-label="New list name"></div><button type="button" data-a="z13addlist">+ Add list</button></div>';
     if(!lists.length)h+='<p class="remnote">No lists yet. Make your first above — bullet lists for anything: small goals, packing, ideas, someday/maybe.</p>';
+    var editIdx=(S.ui&&typeof S.ui.listEdit==='number')?S.ui.listEdit:-1;
+    if(editIdx>=lists.length)editIdx=-1;
     lists.forEach(function(L,li){
-      var inner='<div class="row"><div class="g">'+inp('lists.'+li+'.title',L.title,'text','placeholder="List name" aria-label="List name"')+'</div>'+del('lists',li)+'</div>';
+      var editing=li===editIdx,inner='';
+      if(editing)inner+='<div class="row"><div class="g">'+inp('lists.'+li+'.title',L.title,'text','placeholder="List name" aria-label="List name"')+'</div>'+del('lists',li)+'</div>';
       (L.items||[]).forEach(function(it,ii){
         inner+='<div class="row">'+btn('z13tog',it.ok?'★':'☆',it.ok,'data-i="'+li+'" data-n="'+ii+'" style="width:42px;padding:0" aria-label="Done"')
-          +'<div class="g">'+inp('lists.'+li+'.items.'+ii+'.t',it.t,'text','placeholder="Item" aria-label="List item"')+'</div>'
-          +btn('z13delitem','×',0,'data-i="'+li+'" data-n="'+ii+'" aria-label="Delete item"')+'</div>';
+          +'<div class="g">'+(editing?inp('lists.'+li+'.items.'+ii+'.t',it.t,'text','placeholder="Item" aria-label="List item"'):'<span>'+esc(it.t)+'</span>')+'</div>'
+          +(editing?btn('z13delitem','×',0,'data-i="'+li+'" data-n="'+ii+'" aria-label="Delete item"'):'')+'</div>';
       });
-      inner+='<div class="row"><div class="g"><input id="newItem'+li+'" type="text" placeholder="New item" aria-label="New item"></div><button type="button" data-a="z13additem" data-i="'+li+'">+ Add item</button></div>';
-      h+=card(esc(L.title||'List'),inner);
+      if(editing)inner+='<div class="row"><div class="g"><input id="newItem'+li+'" type="text" placeholder="New item" aria-label="New item"></div><button type="button" data-a="z13additem" data-i="'+li+'">+ Add item</button></div>';
+      h+='<section class="card own"><div class="row"><h2 style="flex:1;margin:0">'+esc(L.title||'List')+'</h2>'+btn('z15listedit','✎',editing,'data-i="'+li+'" aria-label="Edit list" style="width:36px;height:36px;padding:0;border-radius:50%;flex:none"')+'</div>'+inner+'</section>';
     });
     return h;
   }catch(e){return''}
@@ -1916,7 +1919,7 @@ document.addEventListener('click',function(e){
     try{render()}catch(err){}
   }else if(a==='z13addlist'){
     var tEl=document.getElementById('newListTitle'),tv=tEl?tEl.value.trim():'';
-    if(tv){try{listsArr().push({id:'l'+Date.now(),title:tv,items:[]});save()}catch(err){}try{render()}catch(err){}}
+    if(tv){try{var nl={id:'l'+Date.now(),title:tv,items:[]};listsArr().push(nl);try{S.ui=S.ui||{};S.ui.listEdit=listsArr().length-1}catch(e){}save()}catch(err){}try{render()}catch(err){}}
   }else if(a==='z13additem'){
     var li=+b.dataset.i,inEl=document.getElementById('newItem'+li),iv=inEl?inEl.value.trim():'';
     if(iv){try{var L=listsArr()[li];if(L){if(!Array.isArray(L.items))L.items=[];L.items.push({t:iv,ok:false});save()}}catch(err){}try{render()}catch(err){}}
@@ -1984,18 +1987,18 @@ function countdowns14(){
   out.sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   return out.slice(0,3).map(function(o){
     var days=Math.round((D(o.date)-D(tk))/86400000);
-    return '<span class="remnote" style="border:1px solid var(--line);border-radius:99px;padding:4px 10px;display:inline-block;margin:2px">'+esc(o.label)+' · '+(days===0?'today':days===1?'tomorrow':'in '+days+'d')+'</span>';
+    return '<span class="remnote" style="border:1px solid var(--line);border-radius:99px;padding:3px 9px;display:inline-block;margin:2px;font-size:11px">'+esc(o.label)+' · '+(days===0?'today':days===1?'tomorrow':'in '+days+'d')+'</span>';
   }).join('');
 }
 function boardView(){
   try{
     var b=board14(),tk=iso(new Date()),dark=(b.era==='soft'||b.era==='sunshine')?'#35285c':'#ffffff';
-    var eraChips=Object.keys(ERAS).map(function(k){return btn('z14era',k,k===b.era,'data-i="'+k+'"')}).join('');
-    var head='<div style="background:'+ERAS[b.era]+';color:'+dark+';border-radius:18px;padding:18px 14px;text-align:center">'
-      +'<div class="qrow" style="justify-content:center;margin-bottom:10px">'+eraChips+'</div>'
-      +inp('board.word',b.word,'text','placeholder="My word of 2027" style="background:transparent;border:none;color:inherit;text-align:center;font-size:24px;font-weight:700;width:100%" aria-label="Word of the year"')
-      +inp('board.goal',b.goal,'text','placeholder="My biggest 2027 goal" style="background:transparent;border:none;color:inherit;text-align:center;font-size:15px;width:100%" aria-label="Biggest 2027 goal"')
-      +'<div style="margin-top:8px">'+countdowns14()+'</div></div>';
+    var eraDots=Object.keys(ERAS).map(function(k){return '<button type="button" data-a="z14era" data-i="'+k+'" aria-label="Era '+k+'" title="'+k+'" style="width:22px;height:22px;border-radius:50%;padding:0;background:'+ERAS[k]+';border:'+(b.era===k?'2px solid #fff':'1px solid rgba(128,128,128,.35)')+';box-shadow:'+(b.era===k?'0 0 0 2px rgba(122,104,196,.55)':'none')+'"></button>'}).join('');
+    var head='<div style="background:'+ERAS[b.era]+';color:'+dark+';border-radius:18px;padding:14px 16px 18px;text-align:center">'
+      +'<div style="display:flex;justify-content:flex-end;gap:7px;margin-bottom:16px">'+eraDots+'</div>'
+      +inp('board.word',b.word,'text','placeholder="My word of 2027" style="background:transparent;border:none;color:inherit;text-align:center;font-size:26px;font-weight:700;width:100%" aria-label="Word of the year"')
+      +inp('board.goal',b.goal,'text','placeholder="My biggest 2027 goal" style="background:transparent;border:none;color:inherit;text-align:center;font-size:15px;width:100%;margin-top:2px" aria-label="Biggest 2027 goal"')
+      +'<div style="margin-top:12px;font-size:11px">'+countdowns14()+'</div></div>';
     /* 9-area grid */
     var cells='';
     for(var ci=0;ci<9;ci++){
@@ -2039,7 +2042,6 @@ function boardView(){
       }
     }
     var bingo='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px">'+bingoCells+'</div>'
-      +btn('z14bingoedit',editB?'Done editing':'Edit squares',editB)
       +'<p class="remnote">Tap squares as 2027 moments happen. A full row, column or diagonal shouts BINGO.</p>';
     /* weekly photos */
     var weeks='';
@@ -2048,10 +2050,10 @@ function boardView(){
       if(wid){try{wsrc=localStorage.getItem('ph'+wid)||''}catch(e){}}
       var wdate=add('2027-01-04',wi*7);
       weeks+=wsrc
-        ?'<button data-a="z14week" data-i="'+wi+'" aria-label="Week '+(wi+1)+' photo" title="Week '+(wi+1)+' · '+wdate+'" style="padding:0;border-radius:8px;overflow:hidden;aspect-ratio:1"><img src="'+wsrc+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>'
-        :'<button data-a="z14week" data-i="'+wi+'" aria-label="Add photo for week '+(wi+1)+'" title="Week '+(wi+1)+' · '+wdate+'" style="aspect-ratio:1;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:10px;padding:0">'+(wi+1)+'</button>';
+        ?'<button data-a="z14week" data-i="'+wi+'" aria-label="Week '+(wi+1)+' photo" title="Week '+(wi+1)+' · '+wdate+'" style="padding:0;min-width:0;border-radius:8px;overflow:hidden;aspect-ratio:1"><img src="'+wsrc+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>'
+        :'<button data-a="z14week" data-i="'+wi+'" aria-label="Add photo for week '+(wi+1)+'" title="Week '+(wi+1)+' · '+wdate+'" style="aspect-ratio:1;min-width:0;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:10px;padding:0">'+(wi+1)+'</button>';
     }
-    var weeksCard='<div style="display:grid;grid-template-columns:repeat(13,1fr);gap:5px;margin-top:8px">'+weeks+'</div><input id="boardWeekInput" type="file" accept="image/*" hidden><p class="remnote">Tap a week to add or replace its photo. Weeks start Mon 4 Jan 2027.</p>';
+    var weeksCard='<div style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:8px">'+weeks+'</div><input id="boardWeekInput" type="file" accept="image/*" hidden><p class="remnote">Tap a week to add or replace its photo. Weeks start Mon 4 Jan 2027.</p>';
     /* letter */
     var L=b.letter,letter='';
     if(!L.sealed){
@@ -2066,12 +2068,15 @@ function boardView(){
         +'<textarea id="letterBody" aria-label="Letter body" style="width:100%;min-height:130px">'+esc(L.body||'')+'</textarea>'
         +btn('z14lettersave','Save changes',1);
     }
+    var bo=(S.ui&&S.ui.boardOpen)||{};
+    var togHead=function(key,title){return '<button class="tog" data-a="z15btog" data-i="'+key+'" aria-expanded="'+!!bo[key]+'"><h2>'+title+'</h2><span class="chev">›</span></button>'};
+    var bingoSec='<section class="card"><div class="row"><h2 style="flex:1;margin:0">2027 Bingo</h2>'+btn('z14bingoedit','✎',editB,'aria-label="Edit bingo squares" style="width:36px;height:36px;padding:0;border-radius:50%;flex:none"')+'</div>'+bingo+'</section>';
+    var photosSec='<section class="card">'+togHead('photos','One photo per week')+(bo.photos?weeksCard:'')+'</section>';
+    var letterSec='<section class="card">'+togHead('letter','Letter to future me')+(bo.letter?letter:'')+'</section>';
     return card('2027 Board',head)
       +card('Nine areas, one year',grid)
       +card('Vision collage',collage)
-      +card('2027 Bingo',bingo)
-      +card('One photo per week',weeksCard)
-      +card('Letter to future me',letter);
+      +bingoSec+photosSec+letterSec;
   }catch(e){return''}
 }
 try{TABS.push('Board')}catch(e){}
@@ -2188,6 +2193,34 @@ document.addEventListener('change',function(e){
       pendingWeek=-1;
       try{render()}catch(err){}
     });
+  }
+});
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit: list edit toggles + board section toggles ===== */
+(function(){
+'use strict';
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b)return;
+  var a=b.dataset.a;
+  if(a==='z15listedit'){
+    try{
+      if(!S.ui||typeof S.ui!=='object')S.ui={};
+      S.ui.listEdit=(S.ui.listEdit===+b.dataset.i)?-1:+b.dataset.i;
+      save();
+    }catch(err){}
+    try{render()}catch(err){}
+  }else if(a==='z15btog'){
+    try{
+      if(!S.ui||typeof S.ui!=='object')S.ui={};
+      if(!S.ui.boardOpen||typeof S.ui.boardOpen!=='object')S.ui.boardOpen={};
+      S.ui.boardOpen[b.dataset.i]=!S.ui.boardOpen[b.dataset.i];
+      save();
+    }catch(err){}
+    try{render()}catch(err){}
   }
 });
 try{render()}catch(e){}
