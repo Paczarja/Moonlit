@@ -1622,5 +1622,180 @@ document.addEventListener('click',function(e){
 });
 try{render()}catch(e){}
 })();
+</script>
+<script>
+/* ===== Moonlit Habits redesign: tabs Today/Week/Tracking/Edit, low-energy ticks, trackers, year squares ===== */
+(function(){
+'use strict';
+var PALETTE=['#7a68c4','#ec7fb8','#5f86d8','#3fae8a','#d99a2b','#c44fd0'];
+function ui11(){try{if(typeof S==='undefined')return{}}catch(e){return{}} if(!S.ui||typeof S.ui!=='object')S.ui={}; return S.ui}
+function ensureDay11(k){if(!S.days[k])S.days[k]={done:{},top:[]}; if(!S.days[k].done)S.days[k].done={}; return S.days[k]}
+function trackersArr(){if(!Array.isArray(S.trackers))S.trackers=[];return S.trackers}
+function doneVal(k,id){var d=S.days[k];return d&&d.done?d.done[id]:undefined}
+function streak11(id){var st=0,k=iso(new Date()),g=0;if(!doneVal(k,id))k=add(k,-1);while(doneVal(k,id)&&g<366){st++;k=add(k,-1);g++}return st}
+function monthPct11(id){var now=new Date(),y=now.getFullYear(),m=now.getMonth(),total=0,hit=0,today=iso(now),dim=new Date(y,m+1,0).getDate();for(var d=1;d<=dim;d++){var k=y+'-'+p26x(m+1)+'-'+p26x(d);if(k>today)break;total++;if(doneVal(k,id))hit++}return total?Math.round(hit/total*100):0}
+function p26x(n){return (n<10?'0':'')+n}
+function trackerStreak(id){var st=0,k=iso(new Date()),g=0;function ok(x){var d=S.days[x];return !!(d&&d.track&&d.track[id])} if(!ok(k))k=add(k,-1); while(ok(k)&&g<366){st++;k=add(k,-1);g++} return st}
+function squaresGrid(kind,id){
+  var today=iso(new Date()),h='<div style="display:grid;grid-template-columns:18px repeat(12,1fr);gap:3px;text-align:center;font-size:11px"><span></span>'+'JFMAMJJASOND'.split('').map(function(mm){return '<b>'+mm+'</b>'}).join('');
+  for(var d=1;d<=31;d++){
+    h+='<span class="mut" style="font-size:10px">'+d+'</span>';
+    for(var m=0;m<12;m++){
+      var x=new Date(2027,m,d,12);
+      if(x.getMonth()!==m){h+='<span></span>';continue}
+      var k=iso(x),bg='',title=k,future=k>today;
+      if(kind==='overall'){
+        var tt=tasks(k),full=0,low=0;
+        tt.forEach(function(t){var v=doneVal(k,t.id);if(v===true)full++;else if(v==='low')low++});
+        var done=full+low;
+        if(future)bg='background:rgba(122,104,196,.07)';
+        else if(tt.length&&full===tt.length)bg='background:var(--a)';
+        else if(done>0&&done>=Math.ceil(tt.length/2))bg='background:rgba(122,104,196,.42)';
+        else if(done>0)bg='background:rgba(122,104,196,.18)';
+        title=k+' · '+full+' full'+(low?', '+low+' low':'')+' of '+tt.length;
+      }else if(kind==='habit'){
+        var v=doneVal(k,id);
+        if(v===true)bg='background:var(--a)';
+        else if(v==='low')bg='background:rgba(122,104,196,.42)';
+        else if(future)bg='background:rgba(122,104,196,.07)';
+        title=k+(v===true?' · done':v==='low'?' · low-energy version':'');
+      }else{
+        var trk=null;trackersArr().forEach(function(t){if(t.id===id)trk=t});
+        var dd=S.days[k],succ=!!(dd&&dd.track&&dd.track[id]);
+        if(succ)bg='background:'+(trk?trk.color:PALETTE[0]);
+        else if(future)bg='background:rgba(122,104,196,.07)';
+        title=k+' · '+((trk&&trk.name)||'Tracker')+(succ?' · done':'');
+      }
+      h+='<button data-a="pick" data-i="'+k+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" style="min-height:0;padding:0;aspect-ratio:1;border-radius:5px;'+bg+'"></button>';
+    }
+  }
+  return h+'</div>';
+}
+function trackingView(){
+  try{
+    var tk=iso(new Date()),trs=trackersArr(),h='';
+    h+='<div class="lab" style="margin:4px 0 8px">Trackers today</div>';
+    if(!trs.length)h+='<p class="remnote">No trackers yet — add some in the Edit tab (e.g. “No sweets”, “Did yoga”).</p>';
+    trs.forEach(function(t){
+      var dd=S.days[tk],on=!!(dd&&dd.track&&dd.track[t.id]),st=trackerStreak(t.id);
+      h+='<div class="row">'+btn('z9tracktog',on?'★':'☆',on,'data-i="'+t.id+'" style="width:42px;padding:0" aria-label="Toggle today"')
+        +'<div class="g">'+esc(t.name)+'<div class="remnote">'+(t.kind==='avoid'?'Avoid':'Do')+' · streak '+st+'d</div></div>'
+        +'<span style="width:14px;height:14px;border-radius:50%;background:'+esc(t.color||PALETTE[0])+'display:inline-block;flex:none"></span></div>';
+    });
+    var pick=ui11().habitPick||'overall';
+    var opts='<option value="overall"'+(pick==='overall'?' selected':'')+'>Overall day</option>'+(S.daily||[]).map(function(t){
+      return '<option value="'+esc(t.id)+'"'+(pick===t.id?' selected':'')+'>'+esc(t.t)+'</option>';
+    }).join('');
+    h+='<div class="lab" style="margin:14px 0 8px">2027 in squares</div>'
+      +'<div class="row"><span class="g remnote">Show</span><select id="habitPickSel" aria-label="Pick habit for squares">'+opts+'</select></div>'
+      +squaresGrid(pick==='overall'?'overall':'habit',pick)
+      +'<p class="mut"><span style="color:var(--a)">■</span> Full · <span style="color:rgba(122,104,196,.42)">■</span> Low-energy version · <span style="color:var(--line)">■</span> Missed · tap a square to open that day</p>';
+    trs.forEach(function(t){
+      h+='<div class="lab" style="margin:16px 0 8px">'+esc(t.name)+' <span class="mut">('+(t.kind==='avoid'?'avoid':'do')+' · streak '+trackerStreak(t.id)+'d)</span></div>'+squaresGrid('tracker',t.id);
+    });
+    var rows=(S.daily||[]).map(function(t){
+      return '<div class="srow"><div class="g">'+esc(t.t)+'</div><div class="remnote" style="text-align:right">streak '+streak11(t.id)+'d<br>'+monthPct11(t.id)+'% this month</div></div>';
+    }).join('');
+    return card('Tracking',h)+card('Streaks',rows);
+  }catch(e){return''}
+}
+function weekLinkedCard(){
+  try{
+    var m=mon(iso(new Date())),rows=(S.weekly||[]).map(function(w){
+      var manual=(S.weeks[m]||{})[w.id]||0,days={},i,k,hit;
+      for(i=0;i<7;i++){k=add(m,i);hit=(S.daily||[]).some(function(t){return t.g===w.g&&doneVal(k,t.id)});if(hit)days[k]=1}
+      return '<div class="srow"><div class="g">'+esc(w.t)+'</div><div class="remnote">'+manual+' of '+w.n+' · linked habit days: '+Object.keys(days).length+'</div></div>';
+    }).join('');
+    return card('Weekly actions linked',rows||'<p class="remnote">No weekly actions yet.</p>');
+  }catch(e){return''}
+}
+function editTrackersCard(){
+  try{
+    var trs=trackersArr(),h='';
+    trs.forEach(function(t,i){
+      h+='<div class="row"><div class="g">'+inp('trackers.'+i+'.name',t.name,'text','placeholder="Tracker name" aria-label="Tracker name"')+'</div>'
+        +btn('z9trackkind',t.kind==='avoid'?'Avoid':'Do',t.kind==='avoid','data-i="'+i+'" aria-pressed="'+(t.kind==='avoid')+'"')
+        +'<span style="width:14px;height:14px;border-radius:50%;background:'+esc(t.color||PALETTE[0])+'display:inline-block;flex:none"></span>'
+        +del('trackers',i)+'</div>';
+    });
+    if(!trs.length)h+='<p class="remnote">None yet. Trackers are for binary daily things (a 2027 of squares each) — “No sweets”, “Did yoga”, “30 min workout”.</p>';
+    h+=btn('z9trackadd','+ Add tracker',1);
+    return card('Trackers',h);
+  }catch(e){return''}
+}
+try{var _h11=V.Habits;if(_h11)V.Habits=function(){
+  var out=_h11();
+  try{
+    var starts=[],idx=out.indexOf('<section class="card');
+    while(idx>=0){starts.push(idx);idx=out.indexOf('<section class="card',idx+1)}
+    if(starts.length>=3){
+      var segs=[];
+      for(var si=0;si<starts.length;si++){var en=(si+1<starts.length)?starts[si+1]:out.length;segs.push(out.substring(starts[si],en))}
+      function h2of(seg){var mm=seg.match(/<h2[^>]*>([^<]*)/);return mm?mm[1]:''}
+      var todaySegs=[],weekSegs=[],editSegs=[],otherSegs=[];
+      segs.forEach(function(seg){
+        var t=h2of(seg).toLowerCase();
+        if(t.indexOf('2027 streaks')>=0)return;
+        if(t.indexOf('edit habits')>=0||t.indexOf('edit weekly')>=0||t.indexOf('habit reminder times')>=0)editSegs.push(seg);
+        else if(t.indexOf('weekly actions')>=0)weekSegs.push(seg);
+        else if(t.indexOf('today')>=0||t.indexOf('week tracker')>=0)todaySegs.push(seg);
+        else otherSegs.push(seg);
+      });
+      var cur=(S.ui&&S.ui.habitsTab)||'Today';
+      var chips='<div class="chips">'+[['Today','Today'],['Week','Week'],['Tracking','Tracking'],['Edit','Edit']].map(function(p){return btn('z9tab',p[1],cur===p[0],'data-i="'+p[0]+'"')}).join('')+'</div>';
+      var body='';
+      if(cur==='Week')body=weekSegs.join('')+weekLinkedCard();
+      else if(cur==='Tracking')body=trackingView();
+      else if(cur==='Edit')body=editSegs.join('')+editTrackersCard();
+      else body=todaySegs.join('')+otherSegs.join('');
+      return chips+body;
+    }
+  }catch(e){}
+  return out;
+}}catch(e){}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b)return;
+  var a=b.dataset.a,i=b.dataset.i;
+  if(a==='tick'){
+    try{
+      if(low){
+        var dayO=S.days[b.dataset.d];
+        if(dayO&&dayO.done&&dayO.done[i]===true){dayO.done[i]='low';save()}
+      }
+    }catch(err){}
+  }else if(a==='z9tab'){
+    try{var u=ui11();u.habitsTab=i;save()}catch(err){}
+    try{render()}catch(err){}
+  }else if(a==='z9tracktog'){
+    try{
+      var tk=iso(new Date());
+      if(!S.days[tk])S.days[tk]={done:{},top:[]};
+      if(!S.days[tk].track)S.days[tk].track={};
+      S.days[tk].track[i]=!S.days[tk].track[i];
+      save();
+    }catch(err){}
+    try{render()}catch(err){}
+  }else if(a==='z9trackkind'){
+    try{var trs=trackersArr();if(trs[+i])trs[+i].kind=trs[+i].kind==='avoid'?'do':'avoid';save()}catch(err){}
+    try{render()}catch(err){}
+  }else if(a==='z9trackadd'){
+    try{
+      var trs2=trackersArr();
+      trs2.push({id:'tr'+Date.now(),name:'New tracker',kind:'avoid',color:PALETTE[trs2.length%PALETTE.length]});
+      save();
+    }catch(err){}
+    try{render()}catch(err){}
+  }
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el&&el.id==='habitPickSel'){
+    try{var u=ui11();u.habitPick=el.value;save()}catch(err){}
+    try{render()}catch(err){}
+  }
+});
+try{render()}catch(e){}
+})();
 </script></body></html>
 
