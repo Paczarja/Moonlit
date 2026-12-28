@@ -159,7 +159,7 @@ if(gt==='az'){const L=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],n=L.filter(x=>(S.az[x]||
 return c+AREAS.map((n,a)=>{const gs=S.goals.filter(g=>g.area===a),p=gs.length?gs.reduce((t,g)=>t+Math.min(1,g.t?g.v/g.t:0),0)/gs.length:0;return card(n,con(a,p)+(a===0?gauge(avg('sleep')):'')+S.goals.map((g,i)=>g.area!==a?'':`<div class="row">${inp(`goals.${i}.title`,g.title)}${btn('del','×',0,`data-l="goals" data-i="${i}" aria-label="Delete goal"`)}</div><div class="row">${g.auto||g.id==='money'?`<b>${g.v}</b>`:inp(`goals.${i}.v`,g.v,'number','style="width:90px"')}<span class="mut">of</span>${inp(`goals.${i}.t`,g.t,'number','style="width:90px"')}${g.auto||g.id==='money'?`<span class="mut">${esc(g.unit)}</span>`:inp(`goals.${i}.unit`,g.unit,'text','style="width:90px" placeholder="unit" aria-label="Unit"')}</div>${bar(g.v,g.t)}`).join('')+`<p>${btn('goal','+ Add goal',0,`data-i="${a}"`)}</p>`)}).join('')},
 Habits(){const m=mon(date);return card('',`<div class="step"><h2 style="margin:0">Today’s habits</h2>${btn('low',low?'Low energy on':'Low energy',low)}</div>`+checklist(date))+card('Weekly actions',weekly(m))+card('Week tracker',S.daily.map(t=>`<div>${esc(t.t)}</div><div class="cal habit" style="margin:4px 0 12px">${[0,1,2,3,4,5,6].map(i=>{const k=add(m,i);return btn('tick','MTWTFSS'[i],day(k).done[t.id],`data-i="${t.id}" data-d="${k}" aria-label="${k}"`)}).join('')}</div>`).join(''))
 +card('',tog('zed',1,ed&1,'Edit habits')+(ed&1?S.daily.map((t,i)=>`<div class="sub"><div class="row">${inp(`daily.${i}.t`,t.t)}${btn('del','×',0,`data-l="daily" data-i="${i}" aria-label="Delete habit"`)}</div><div class="row">${inp(`daily.${i}.low`,t.low,'text','aria-label="Low energy version"')}<select data-p="daily.${i}.g">${S.goals.map(g=>`<option value="${g.id}" ${g.id===t.g?'selected':''}>${esc(g.title)}</option>`).join('')}</select></div></div>`).join('')+btn('habit','+ Add habit'):''))
-+card('',tog('zed',2,ed&2,'Edit weekly actions')+(ed&2?S.weekly.map((w,i)=>`<div class="row">${inp(`weekly.${i}.t`,w.t)}${inp(`weekly.${i}.n`,w.n,'number','style="width:70px"')}</div>`).join(''):''))},
++card('',tog('zed',2,ed&2,'Edit weekly actions')+(ed&2?S.weekly.map((w,i)=>`<div class="row">${inp(`weekly.${i}.t`,w.t)}${inp(`weekly.${i}.n`,w.n,'number','style="width:70px"')}${btn('del','×',0,`data-l="weekly" data-i="${i}" aria-label="Delete weekly action"`)}</div>`).join('')+btn('z9wkadd','+ Add weekly action',0):''))},
 Study(){const c=`<div class="chips">${['Deadlines','Thesis','Notes','Study log'].map(k=>btn('zst',k,(S.st||'Deadlines')===k,`data-i="${k}"`)).join('')}</div>`,v=S.st||'Deadlines';
 if(v==='Deadlines')return c+S.exams.map((x,i)=>card('',`<div class="row">${btn('chk',x.ok?'★':'☆',x.ok,`data-l="exams" data-i="${i}" style="width:42px;padding:0"`)}${inp(`exams.${i}.t`,x.t,'text','placeholder="Subject"')}${del('exams',i)}</div><div class="row">${sel(`exams.${i}.type`,x.type,['Exam','Assignment','Presentation','Project','Retake'])}${inp(`exams.${i}.room`,x.room,'text','placeholder="Room or online"')}</div><div class="row">${inp(`exams.${i}.d`,x.d,'date')}${inp(`exams.${i}.time`,x.time,'time')}</div>${area(`exams.${i}.n`,x.n,'Topics to revise, materials, notes')}`)).join('')+plus('exams','+ Add deadline')+(S.events||[]).filter(e=>e.type==='Exam').map(e=>'<div class="row"><span>'+(TY[e.type]||'')+'</span><div class="g">'+esc(e.t)+'<div class="mut">'+esc(e.d||'')+(e.time?' · '+esc(e.time)+(e.end?'-'+esc(e.end):''):'')+' (from Planner)</div></div></div>').join('')+'<p class="mut">With exam dates added, daily study starts 10 days before each one.</p>';
 if(v==='Thesis')return c+S.thesis.map((t,i)=>card('',`<div class="row">${inp(`thesis.${i}.t`,t.t,'text','placeholder="Topic name" style="font-weight:600"')}${del('thesis',i)}</div>${area(`thesis.${i}.n`,t.n,'What draws me to this topic?')}${t.ideas.map((x,j)=>idea(t,i,x,j)).join('')}<p>${btn('zidea','+ Add idea',0,`data-i="${i}"`)}</p>`)).join('')+btn('idea','+ Add topic',1)+`<p class="mut">${S.thesis.length} topics. Your aim was 4 to 6.</p>`;
@@ -1673,26 +1673,22 @@ function squaresGrid(kind,id){
 }
 function trackingView(){
   try{
-    var tk=iso(new Date()),trs=trackersArr(),h='';
-    h+='<div class="lab" style="margin:4px 0 8px">Trackers today</div>';
-    if(!trs.length)h+='<p class="remnote">No trackers yet — add some in the Edit tab (e.g. “No sweets”, “Did yoga”).</p>';
-    trs.forEach(function(t){
-      var dd=S.days[tk],on=!!(dd&&dd.track&&dd.track[t.id]),st=trackerStreak(t.id);
-      h+='<div class="row">'+btn('z9tracktog',on?'★':'☆',on,'data-i="'+t.id+'" style="width:42px;padding:0" aria-label="Toggle today"')
-        +'<div class="g">'+esc(t.name)+'<div class="remnote">'+(t.kind==='avoid'?'Avoid':'Do')+' · streak '+st+'d</div></div>'
-        +'<span style="width:14px;height:14px;border-radius:50%;background:'+esc(t.color||PALETTE[0])+'display:inline-block;flex:none"></span></div>';
-    });
+    var trs=trackersArr(),h='';
     var pick=ui11().habitPick||'overall';
+    var pickIsTrk=pick.indexOf&&pick.indexOf('track:')===0;
+    var pickTrk=null;
+    if(pickIsTrk)trs.forEach(function(t){if('track:'+t.id===pick)pickTrk=t});
     var opts='<option value="overall"'+(pick==='overall'?' selected':'')+'>Overall day</option>'+(S.daily||[]).map(function(t){
       return '<option value="'+esc(t.id)+'"'+(pick===t.id?' selected':'')+'>'+esc(t.t)+'</option>';
-    }).join('');
-    h+='<div class="lab" style="margin:14px 0 8px">2027 in squares</div>'
-      +'<div class="row"><span class="g remnote">Show</span><select id="habitPickSel" aria-label="Pick habit for squares">'+opts+'</select></div>'
-      +squaresGrid(pick==='overall'?'overall':'habit',pick)
-      +'<p class="mut"><span style="color:var(--a)">■</span> Full · <span style="color:rgba(122,104,196,.42)">■</span> Low-energy version · <span style="color:var(--line)">■</span> Missed · tap a square to open that day</p>';
-    trs.forEach(function(t){
-      h+='<div class="lab" style="margin:16px 0 8px">'+esc(t.name)+' <span class="mut">('+(t.kind==='avoid'?'avoid':'do')+' · streak '+trackerStreak(t.id)+'d)</span></div>'+squaresGrid('tracker',t.id);
-    });
+    }).join('')
+      +(trs.length?'<optgroup label="Trackers">'+trs.map(function(t){return '<option value="track:'+esc(t.id)+'"'+(pick==='track:'+t.id?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</optgroup>':'');
+    var legend=pickTrk
+      ?'<p class="mut"><span style="color:'+esc(pickTrk.color||PALETTE[0])+'">■</span> '+esc(pickTrk.name)+' done · <span style="color:var(--line)">■</span> Missed · tap a square to open that day</p>'
+      :'<p class="mut"><span style="color:var(--a)">■</span> Full · <span style="color:rgba(122,104,196,.42)">■</span> Low-energy version · <span style="color:var(--line)">■</span> Missed · tap a square to open that day</p>';
+    h+='<div class="lab" style="margin:14px 0 6px">Show</div>'
+      +'<select id="habitPickSel" aria-label="Pick habit or tracker for squares" style="width:100%">'+opts+'</select>'
+      +'<div style="margin-top:10px">'+squaresGrid(pickIsTrk?'tracker':(pick==='overall'?'overall':'habit'),pickIsTrk&&pickTrk?pickTrk.id:pick)+'</div>'
+      +legend;
     var rows=(S.daily||[]).map(function(t){
       return '<div class="srow"><div class="g">'+esc(t.t)+'</div><div class="remnote" style="text-align:right">streak '+streak11(t.id)+'d<br>'+monthPct11(t.id)+'% this month</div></div>';
     }).join('');
@@ -1737,14 +1733,14 @@ try{var _h11=V.Habits;if(_h11)V.Habits=function(){
         var t=h2of(seg).toLowerCase();
         if(t.indexOf('2027 streaks')>=0)return;
         if(t.indexOf('edit habits')>=0||t.indexOf('edit weekly')>=0||t.indexOf('habit reminder times')>=0)editSegs.push(seg);
-        else if(t.indexOf('weekly actions')>=0)weekSegs.push(seg);
-        else if(t.indexOf('today')>=0||t.indexOf('week tracker')>=0)todaySegs.push(seg);
+        else if(t.indexOf('weekly actions')>=0||t.indexOf('week tracker')>=0)weekSegs.push(seg);
+        else if(t.indexOf('today')>=0)todaySegs.push(seg);
         else otherSegs.push(seg);
       });
       var cur=(S.ui&&S.ui.habitsTab)||'Today';
       var chips='<div class="chips">'+[['Today','Today'],['Week','Week'],['Tracking','Tracking'],['Edit','Edit']].map(function(p){return btn('z9tab',p[1],cur===p[0],'data-i="'+p[0]+'"')}).join('')+'</div>';
       var body='';
-      if(cur==='Week')body=weekSegs.join('')+weekLinkedCard();
+      if(cur==='Week')body=weekSegs.join('');
       else if(cur==='Tracking')body=trackingView();
       else if(cur==='Edit')body=editSegs.join('')+editTrackersCard();
       else body=todaySegs.join('')+otherSegs.join('');
@@ -1794,6 +1790,39 @@ document.addEventListener('change',function(e){
     try{var u=ui11();u.habitPick=el.value;save()}catch(err){}
     try{render()}catch(err){}
   }
+});
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit: Additional trackers on Habits Today tab; add weekly action handler ===== */
+(function(){
+'use strict';
+function trStreak12(id){var st=0,k=iso(new Date()),g=0;function ok(x){var d=S.days[x];return !!(d&&d.track&&d.track[id])} if(!ok(k))k=add(k,-1); while(ok(k)&&g<366){st++;k=add(k,-1);g++} return st}
+function addTrackersCard(){
+  try{
+    if(!Array.isArray(S.trackers))S.trackers=[];
+    if(!S.trackers.length)return'';
+    var tk=iso(new Date()),dd=S.days[tk],h='';
+    S.trackers.forEach(function(t){
+      var on=!!(dd&&dd.track&&dd.track[t.id]);
+      h+='<div class="row">'+btn('z9tracktog',on?'★':'☆',on,'data-i="'+t.id+'" style="width:42px;padding:0" aria-label="Toggle today"')
+        +'<div class="g">'+esc(t.name)+'<div class="remnote">'+(t.kind==='avoid'?'Avoid':'Do')+' · streak '+trStreak12(t.id)+'d</div></div>'
+        +'<span style="width:14px;height:14px;border-radius:50%;background:'+esc(t.color||'#7a68c4')+'display:inline-block;flex:none"></span></div>';
+    });
+    return card('Additional trackers',h);
+  }catch(e){return''}
+}
+try{var _h12=V.Habits;if(_h12)V.Habits=function(){var out=_h12();try{if(((S.ui&&S.ui.habitsTab)||'Today')==='Today')out+=addTrackersCard()}catch(e){}return out}}catch(e){}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b||b.dataset.a!=='z9wkadd')return;
+  try{
+    if(!Array.isArray(S.weekly))S.weekly=[];
+    S.weekly.push({id:'w'+Date.now(),g:(S.goals&&S.goals[0]&&S.goals[0].id)||'',t:'New weekly action',n:1});
+    save();
+  }catch(err){}
+  try{render()}catch(err){}
 });
 try{render()}catch(e){}
 })();
