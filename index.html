@@ -126,7 +126,7 @@ let DB,UID,rt,last,gt='2027',ed=0,pa=0,openM={},openT={},copy='';
 const TY={Work:'☕',Uni:'💫',Exam:'🔮','Self-care':'🌸',Important:'❤️',Trip:'✈️'};
 function examMode(k){const x=[...(S.exams||[]),...(S.events||[]).filter(e=>e.type==='Exam')].filter(e=>e.d&&(e.type||'Exam')==='Exam');return x.length?x.some(e=>e.d>=k&&e.d<=add(k,9)):k>='2027-01-20'&&k<='2027-02-05'}
 const evs=k=>[...evs0(k),...(S.exams||[]).filter(e=>e.d===k).map(e=>{const ty='Exam';return{t:e.t||'Deadline',time:e.time||'',end:e.end||'',type:ty,virtual:1}}),...(S.trips||[]).filter(t=>t.from&&k>=t.from&&k<=(t.to||t.from)).map(t=>({t:t.name,type:'Trip',virtual:1}))],evs0=k=>(S.events||[]).map((e,i)=>({...e,i})).filter(e=>{if(e.d===k)return true;if((e.rep==='Weekly'||e.rep===true)&&k>e.d&&k<=(e.until||'2027-12-31')&&Math.round((D(k)-D(e.d))/864e5)%7===0)return true;if(e.rep==='Yearly'){const p=String(e.d||'').split('-');if(p.length<3)return false;let dd=+p[2];const y=+k.slice(0,4),leap=(y%4===0&&y%100!==0)||y%400===0;if(+p[1]===2&&dd===29&&!leap)dd=28;return k.slice(5)===String(p[1]).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}return false}).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-const evRow=(e,x=1)=>`<div class="row"><span>${TY[e.type]||'❤️'}</span><div class="g">${esc(e.t)}<div class="mut">${esc(e.time?(e.end?e.time+'–'+e.end:e.time):(e.end?'till '+e.end:''))}${e.rep==='Yearly'?' · yearly':(e.rep==='Weekly'||e.rep===true)?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`;
+const evRow=(e,x=1)=>{const dk=e.id||('v:'+e.t+'@'+(e.d||date)),pd=(S.days[date]&&S.days[date].planDone)||{};return `<div class="row">${x===2?btn('z9plandone',pd[dk]?'★':'☆',!!pd[dk],`data-i="${dk}" style="width:42px;padding:0" aria-label="Done"`):''}<span>${TY[e.type]||'❤️'}</span><div class="g">${x===2&&pd[dk]?'<s>'+esc(e.t)+'</s>':esc(e.t)}<div class="mut">${esc(e.time?(e.end?e.time+'–'+e.end:e.time):(e.end?'till '+e.end:''))}${e.rep==='Yearly'?' · yearly':(e.rep==='Weekly'||e.rep===true)?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`};
 const sel=(p,v,o)=>`<select data-p="${p}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
 const tog=(a,i,open,title,h='h2')=>`<button class="tog" data-a="${a}" data-i="${i}" aria-expanded="${!!open}"><${h}>${title}</${h}><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${open?'M6 9l6 6 6-6':'M9 6l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
 function form(){const n=S['@n']||{};return card(n.id?'Edit plan':'Add a plan',inp('@n.t',n.t,'text','placeholder="What should you remember?"')+`<div class="row">${inp('@n.d',n.d||date,'date','aria-label="Date"')}${inp('@n.time',n.time,'time','aria-label="Start time, optional"')}<span class="mut">to</span>${inp('@n.end',n.end,'time','aria-label="End time, optional"')}</div><div class="row">${sel('@n.type',n.type,Object.keys(TY))}${sel('@n.rep',n.rep,['Once','Weekly','Yearly'])}</div><div class="row"><span class="mut">Remind me</span>${sel('@n.remind',n.remind||'No reminder',['No reminder','1 day before','2 days before','7 days before'])}</div>${n.rep==='Weekly'?`<label class="row"><span class="mut">Until</span>${inp('@n.until',n.until,'date')}</label>`:''}<div class="row">${btn('zev',n.id?'Save changes':'+ Add to calendar',1)}${n.id?btn('zcancel','Cancel',0):''}</div>${n.id&&n.rep==='Weekly'?'<p class="mut">Changes apply to every repeat.</p>':''}`)}
@@ -141,7 +141,7 @@ function mScore(m){const w=[];for(let k=mon(m);k.slice(0,7)<=m.slice(0,7);k=add(
 const idea=(t,i,x,j)=>{const p=`thesis.${i}.ideas.${j}`,k=i+'-'+j;return `<div class="sub">${tog('zi',k,openT[k],esc(x.t||'New idea'),'h3')}${openT[k]?`<div class="row">${inp(p+'.t',x.t,'text','placeholder="Idea name"')}${btn('zdel','×',0,`data-i="${i}" data-n="${j}" aria-label="Delete idea"`)}</div>${inp(p+'.s',x.s,'text','placeholder="Short explanation"')}<div class="row"></div>${area(p+'.l',x.l,'Longer explanation')}<div class="row">${inp(p+'.link',x.link,'url','placeholder="Paste a link"')}${/^https?:/.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--a)">Open ↗</a>`:''}</div><label class="file">+ Photo<input type="file" accept="image/*" data-ph="${p}" hidden></label>${x.img?`<img class="ph" data-img="${x.img}" alt="Photo for this idea">${btn('zph','Remove photo',0,`data-i="${i}" data-n="${j}"`)}`:''}`:x.s?`<div class="mut">${esc(x.s)}</div>`:''}</div>`};
 Object.assign(V,{
 Today(){const d=day(date),t=tasks(date).find(x=>!d.done[x.id]),e=evs(date),past=Object.keys(S.qa).filter(k=>k!==date&&S.qa[k].a).sort().reverse();
-return card('',t?`<div class="step"><div><div class="lab">One tiny first step</div><h3>${esc(t.low)}</h3></div>${btn('tick','☆ Done',0,`data-i="${t.id}" data-d="${date}"`)}</div>`:'<h3>Every star is lit today ✦</h3>')+(e.length?card('Today’s plans',e.map(x=>evRow(x,0)).join('')):'')
+return card('',t?`<div class="step"><div><div class="lab">One tiny first step</div><h3>${esc(t.low)}</h3></div>${btn('tick','☆ Done',0,`data-i="${t.id}" data-d="${date}"`)}</div>`:'<h3>Every star is lit today ✦</h3>')+(e.length?card('Today’s plans',e.map(x=>evRow(x,2)).join('')):'')
 +card('Three priorities',[0,1,2].map(i=>`<div class="row"><span>✦</span>${inp(`days.${date}.top.${i}`,d.top?.[i],'text','placeholder="Priority" aria-label="Priority"')}</div>`).join(''))
 +card('Question of the day',`<h3>${esc(S.qa[date]?.q||question(date))}</h3>${area(`qa.${date}.a`,S.qa[date]?.a,'Answer as you feel today')}<div class="sub">${tog('zpa',0,pa,'My past answers','h3')}${pa?(past.map(k=>`<div class="sub"><div class="mut">${k} · ${esc(S.qa[k].q)}</div>${area(`qa.${k}.a`,S.qa[k].a,'')}</div>`).join('')||none):''}</div>`)
 +card('Little log',[['steps','Steps'],['sleep','Sleep, hours'],['tiktok','Social media, hours']].map(([f,l])=>`<label class="row"><span class="g">${l}</span>${inp(`days.${date}.${f}`,d[f],'number','style="width:110px"')}</label>`).join(''))
@@ -161,7 +161,7 @@ Habits(){const m=mon(date);return card('',`<div class="step"><h2 style="margin:0
 +card('',tog('zed',1,ed&1,'Edit habits')+(ed&1?S.daily.map((t,i)=>`<div class="sub"><div class="row">${inp(`daily.${i}.t`,t.t)}${btn('del','×',0,`data-l="daily" data-i="${i}" aria-label="Delete habit"`)}</div><div class="row">${inp(`daily.${i}.low`,t.low,'text','aria-label="Low energy version"')}<select data-p="daily.${i}.g">${S.goals.map(g=>`<option value="${g.id}" ${g.id===t.g?'selected':''}>${esc(g.title)}</option>`).join('')}</select></div></div>`).join('')+btn('habit','+ Add habit'):''))
 +card('',tog('zed',2,ed&2,'Edit weekly actions')+(ed&2?S.weekly.map((w,i)=>`<div class="row">${inp(`weekly.${i}.t`,w.t)}${inp(`weekly.${i}.n`,w.n,'number','style="width:70px"')}${btn('del','×',0,`data-l="weekly" data-i="${i}" aria-label="Delete weekly action"`)}</div>`).join('')+btn('z9wkadd','+ Add weekly action',0):''))},
 Study(){const c=`<div class="chips">${['Deadlines','Thesis','Notes','Study log'].map(k=>btn('zst',k,(S.st||'Deadlines')===k,`data-i="${k}"`)).join('')}</div>`,v=S.st||'Deadlines';
-if(v==='Deadlines')return c+S.exams.map((x,i)=>card('',`<div class="row">${btn('chk',x.ok?'★':'☆',x.ok,`data-l="exams" data-i="${i}" style="width:42px;padding:0"`)}${inp(`exams.${i}.t`,x.t,'text','placeholder="Subject"')}${del('exams',i)}</div><div class="row">${sel(`exams.${i}.type`,x.type,['Exam','Assignment','Presentation','Project','Retake'])}${inp(`exams.${i}.room`,x.room,'text','placeholder="Room or online"')}</div><div class="row">${inp(`exams.${i}.d`,x.d,'date')}${inp(`exams.${i}.time`,x.time,'time')}</div>${area(`exams.${i}.n`,x.n,'Topics to revise, materials, notes')}`)).join('')+plus('exams','+ Add deadline')+(S.events||[]).filter(e=>e.type==='Exam').map(e=>'<div class="row"><span>'+(TY[e.type]||'')+'</span><div class="g">'+esc(e.t)+'<div class="mut">'+esc(e.d||'')+(e.time?' · '+esc(e.time)+(e.end?'-'+esc(e.end):''):'')+' (from Planner)</div></div></div>').join('')+'<p class="mut">With exam dates added, daily study starts 10 days before each one.</p>';
+if(v==='Deadlines')return c+S.exams.map((x,i)=>card('',`<div class="row">${btn('chk',x.ok?'★':'☆',x.ok,`data-l="exams" data-i="${i}" style="width:42px;padding:0"`)}${inp(`exams.${i}.t`,x.t,'text','placeholder="Subject"')}${del('exams',i)}</div><div class="remnote" style="margin:2px 0 6px">${[x.d?'On '+D(x.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'',x.time?'at '+x.time:'',x.room?'in room '+x.room:''].filter(Boolean).join(', ')}</div><div class="row" style="flex-wrap:wrap">${sel(`exams.${i}.type`,x.type,['Exam','Assignment','Presentation','Project','Retake'])}${inp(`exams.${i}.d`,x.d,'date','style="flex:1;min-width:120px"')}${inp(`exams.${i}.time`,x.time,'time','style="width:105px;flex:none"')}${inp(`exams.${i}.room`,x.room,'text','placeholder="Room or online" style="flex:1;min-width:100px"')}</div>${area(`exams.${i}.n`,x.n,'Topics to revise, materials, notes')}`)).join('')+plus('exams','+ Add deadline')+(S.events||[]).filter(e=>e.type==='Exam').map(e=>'<div class="row"><span>'+(TY[e.type]||'')+'</span><div class="g">'+esc(e.t)+'<div class="mut">'+esc(e.d||'')+(e.time?' · '+esc(e.time)+(e.end?'-'+esc(e.end):''):'')+' (from Planner)</div></div></div>').join('')+'<p class="mut">With exam dates added, daily study starts 10 days before each one.</p>';
 if(v==='Thesis')return c+S.thesis.map((t,i)=>card('',`<div class="row">${inp(`thesis.${i}.t`,t.t,'text','placeholder="Topic name" style="font-weight:600"')}${del('thesis',i)}</div>${area(`thesis.${i}.n`,t.n,'What draws me to this topic?')}${t.ideas.map((x,j)=>idea(t,i,x,j)).join('')}<p>${btn('zidea','+ Add idea',0,`data-i="${i}"`)}</p>`)).join('')+btn('idea','+ Add topic',1)+`<p class="mut">${S.thesis.length} topics. Your aim was 4 to 6.</p>`;
 return c+card('Study notes',area('snotes',S.snotes,'Lecturers’ tips, links, things to ask'))},
 Meals(){const m=mon(date),x=S.meals[m]||{},td=(D(date).getDay()+6)%7,names=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];return [td,...[0,1,2,3,4,5,6].filter(i=>i!==td)].map(i=>{const o=openM[i]??i===td;return card('',tog('zm',i,o,names[i],'h3')+(o?`<div class="row">${inp(`meals.${m}.l${i}`,x['l'+i],'text','placeholder="Lunch"')}${inp(`meals.${m}.d${i}`,x['d'+i],'text','placeholder="Dinner"')}</div>`:`<div class="mut">${esc([x['l'+i],x['d'+i]].filter(Boolean).join(' · '))}</div>`))}).join('')+card('Shopping list',checks('grocery')+plus('grocery','+ Add item'))},
@@ -291,7 +291,7 @@ if(ts==='Before')body=card('To do before I go',t.list.map((l,j)=>`<div class="ro
 if(ts==='Pack')body=card('Packing list',t.pack.map((l,j)=>`<div class="row">${btn('ztck',l.ok?'★':'☆',l.ok,`data-l="pack" data-n="${j}" class="ic"`)}<div class="g">${inp(`${p}.pack.${j}.t`,l.t)}</div>${rm('pack',j)}</div>`).join('')+addB('pack','+ Add item'));
 if(ts==='Remember')body=card('Remember about it',area(p+'.remember',t.remember,'Addresses, emergency contacts, check-in times, local rules'));
 if(ts==='Days')body=card('General ideas',area(p+'.ideas',t.ideas,'Places I’d love to see, no schedule needed'))+'<h2 style="margin:0 0 12px 4px">Daily plan</h2>'+dayCards(t,p)+addB('days','+ Add to plan');
-if(ts==='Places')body=t.spots.map((x,j)=>card('',`<div class="row">${inp(`${p}.spots.${j}.t`,x.t,'text','placeholder="Place name"')}${rm('spots',j)}</div><div class="row">${sel(`${p}.spots.${j}.type`,x.type,['Food','Drinks','Sight','Shop','Other'])}</div><div class="row">${inp(`${p}.spots.${j}.link`,x.link,'url','placeholder="Google Maps link"')}${linkTo(x.link)}</div>${inp(`${p}.spots.${j}.n`,x.n,'text','placeholder="Why I want to go"')}`)).join('')+addB('spots','+ Add place');
+if(ts==='Places'){const ord=['Food','Drinks','Free sight','Paid sight','Shop','Other'],norm=s=>s==='Sight'?'Free sight':(ord.includes(s)?s:'Other');body=ord.map(cat=>{const items=t.spots.map((x,j)=>({x,j})).filter(o=>norm(o.x.type)===cat);if(!items.length)return'';return `<div class="lab" style="margin:14px 0 6px">${cat}</div>`+items.map(({x,j})=>card('',`<div class="row">${inp(`${p}.spots.${j}.t`,x.t,'text','placeholder="Place name"')}${rm('spots',j)}</div><div class="row">${sel(`${p}.spots.${j}.type`,norm(x.type),ord)}</div><div class="row">${inp(`${p}.spots.${j}.link`,x.link,'url','placeholder="Google Maps link"')}${linkTo(x.link)}</div>${inp(`${p}.spots.${j}.n`,x.n,'text','placeholder="Why I want to go"')}`)).join('')}).join('')+addB('spots','+ Add place')}
 if(ts==='Costs'){const sum=a=>a.reduce((n,c)=>n+(+c.amt||0),0);body=card('Trip money',`<div class="step"><div><div class="lab">Total, zł</div><h3>${sum(t.costs)}</h3></div><div><div class="lab">Paid, zł</div><h3>${sum(t.costs.filter(c=>c.paid))}</h3></div></div>`)+card('My budget',inp(p+'.budget',t.budget,'text','placeholder="How much I want to spend"'))+t.costs.map((c,j)=>card('',`<div class="row">${inp(`${p}.costs.${j}.t`,c.t,'text','placeholder="What it is"')}${rm('costs',j)}</div><div class="row">${inp(`${p}.costs.${j}.why`,c.why,'text','placeholder="What it’s for"')}</div><div class="row">${inp(`${p}.costs.${j}.amt`,c.amt,'number','placeholder="zł"')}${inp(`${p}.costs.${j}.date`,c.date,'date','aria-label="Date paid"')}</div>${btn('ztck',c.paid?'★ Paid, in Finances':'☆ Mark as paid',c.paid,`data-l="costs" data-n="${j}"`)}`)).join('')+addB('costs','+ Add cost')}
 return `<div class="chips">${btn('ztback','‹ All trips')}</div>`+head+tabs+body+(ts==='Before'?`<p>${btn('ztrm','Delete this trip',0,'data-l="trip"')}</p>`:'')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i,l,n}=b.dataset;if(a==='tab'){tr=null;te=0;return}if(a.slice(0,3)!=='ztr'&&!['ztnew','ztback','ztedit','ztdone','ztsub','ztck','ztadd'].includes(a))return;const t=S.trips[tr];
@@ -952,8 +952,8 @@ function mealsView(){
   for(i=0;i<7;i++){
     k=add(mw,i);
     body+='<div class="mealday'+(k===today?' today':'')+'"><div class="mealdayh lab" style="margin:4px 0">'+days[i]+' '+D(k).getDate()+(k===today?' · today':'')+'</div>'
-      +'<label class="row"><span class="g remnote">Lunch</span>'+inp('meals.'+mw+'.l'+i,x['l'+i]||'','text','placeholder="Lunch" aria-label="'+days[i]+' lunch"')+'</label>'
-      +'<label class="row"><span class="g remnote">Dinner</span>'+inp('meals.'+mw+'.d'+i,x['d'+i]||'','text','placeholder="Dinner" aria-label="'+days[i]+' dinner"')+'</label></div>';
+      +'<div class="row">'+inp('meals.'+mw+'.l'+i,x['l'+i]||'','text','placeholder="Lunch" aria-label="'+days[i]+' lunch" style="flex:1;width:100%"')+'</div>'
+      +'<div class="row">'+inp('meals.'+mw+'.d'+i,x['d'+i]||'','text','placeholder="Dinner" aria-label="'+days[i]+' dinner" style="flex:1;width:100%"')+'</div></div>';
   }
   var mealsCard=card('',head+body);
   /* grouped shopping */
@@ -2035,11 +2035,11 @@ function boardView(){
     /* bingo */
     var editB=!!(S.ui&&S.ui.boardBingoEdit),bingoCells='';
     for(var bi=0;bi<25;bi++){
-      if(bi===12){bingoCells+='<div style="aspect-ratio:1;border-radius:10px;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">FREE</div>';continue}
-      if(editB)bingoCells+=inp('board.bingo.'+bi,b.bingo[bi]||'','text','placeholder="Bingo square" style="aspect-ratio:1;border-radius:10px;text-align:center;font-size:11px;padding:2px" aria-label="Bingo square '+(bi+1)+'"');
+      if(bi===12){bingoCells+='<div style="min-height:66px;height:100%;border-radius:10px;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">FREE</div>';continue}
+      if(editB)bingoCells+=inp('board.bingo.'+bi,b.bingo[bi]||'','text','placeholder="Bingo square" style="width:100%;min-width:0;box-sizing:border-box;min-height:56px;border-radius:10px;text-align:center;font-size:11px;padding:4px" aria-label="Bingo square '+(bi+1)+'"');
       else{
         var stamped=!!b.bingoDone[bi];
-        bingoCells+='<button data-a="z14bingo" data-i="'+bi+'" aria-pressed="'+stamped+'" style="aspect-ratio:1;border-radius:10px;border:1px solid var(--line);padding:3px;font-size:10px;overflow:hidden;background:'+(stamped?'var(--a);color:#fff':'transparent')+'">'+(stamped?'★ ':'')+esc(b.bingo[bi]||'')+'</button>';
+        bingoCells+='<button data-a="z14bingo" data-i="'+bi+'" aria-pressed="'+stamped+'" style="min-height:66px;height:100%;border-radius:10px;border:1px solid var(--line);padding:7px 5px;font-size:11px;line-height:1.25;overflow-wrap:break-word;display:flex;align-items:center;justify-content:center;text-align:center;background:'+(stamped?'var(--a);color:#fff':'transparent')+'">'+(stamped?'★ ':'')+esc(b.bingo[bi]||'')+'</button>';
       }
     }
     var bingo='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px">'+bingoCells+'</div>'
@@ -2100,7 +2100,7 @@ function boardView(){
     var quoteCard='<section class="card" style="text-align:center;padding:22px 18px"><div style="font-size:20px;color:var(--a)">☾</div><p style="font-family:Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;margin:8px 0 6px">“'+esc(QUOTES14[qi])+'”</p><p class="mut" style="font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin:0">Quote for today</p></section>';
     var bo=(S.ui&&S.ui.boardOpen)||{};
     var togHead=function(key,title){return '<button class="tog" data-a="z15btog" data-i="'+key+'" aria-expanded="'+!!bo[key]+'"><h2>'+title+'</h2><span class="chev">'+(bo[key]?'⌄':'›')+'</span></button>'};
-    var bingoSec='<section class="card"><button type="button" class="pen" data-a="z14bingoedit" aria-label="Edit bingo squares" aria-pressed="'+editB+'">'+PENSVG14+'</button><div class="row"><h2 style="flex:1;margin:0;padding-right:48px">2027 Bingo</h2></div>'+bingo+'</section>';
+    var bingoSec='<section class="card own"><button type="button" class="pen" data-a="z14bingoedit" aria-label="Edit bingo squares" aria-pressed="'+editB+'">'+PENSVG14+'</button><div class="row"><h2 style="flex:1;margin:0;padding-right:48px">2027 Bingo</h2></div>'+bingo+'</section>';
     var photosSec='<section class="card">'+togHead('photos','One photo per week')+(bo.photos?weeksCard:'')+'</section>';
     var letterSec='<section class="card">'+togHead('letter','Letter to future me')+(bo.letter?letter:'')+'</section>';
     return card('2027 Board',head)+quoteCard
@@ -2310,6 +2310,46 @@ document.addEventListener('click',function(e){
   }catch(err){}
   try{render()}catch(err){}
 });
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit: today-follow date rollover, Today's plans done toggle, Sight migration ===== */
+(function(){
+'use strict';
+var follow17=true;
+function roll17(){
+  try{
+    var nowT=iso(new Date());
+    if(follow17&&date!==nowT){date=nowT;render()}
+  }catch(e){}
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b)return;
+  var a=b.dataset.a;
+  if(a==='zsel'||a==='zday'||a==='pick'||a==='move')follow17=false;
+  else if(a==='tab'&&(b.dataset.i==='Today'||b.dataset.i==='Habits'||b.dataset.i==='Planner')){follow17=true;roll17()}
+},true);
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b||b.dataset.a!=='z9plandone')return;
+  try{
+    if(!S.days[date])S.days[date]={done:{},top:[]};
+    if(!S.days[date].planDone)S.days[date].planDone={};
+    var kk=b.dataset.i;
+    S.days[date].planDone[kk]=!S.days[date].planDone[kk];
+    save();
+  }catch(err){}
+  try{render()}catch(err){}
+});
+setInterval(roll17,30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)roll17()});
+try{
+  var changed17=false;
+  (S.trips||[]).forEach(function(t){(t.spots||[]).forEach(function(x){if(x.type==='Sight'){x.type='Free sight';changed17=true}})});
+  if(changed17)save();
+}catch(e){}
 try{render()}catch(e){}
 })();
 </script></body></html>
