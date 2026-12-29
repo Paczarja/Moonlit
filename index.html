@@ -737,6 +737,7 @@ function uploadState(silent){
   }).then(function(cur){
     var obj=pushStateObj();
     obj.lastSent=cur.parsed.lastSent||{};
+    if(cur.parsed.chart)obj.chart=cur.parsed.chart;
     if(cur.parsed.subDead&&obj.subscription&&obj.subscription.endpoint===cur.parsed.subDead){
       obj.subscription=null;
       try{delete S.rem.pushSub;save()}catch(e){}
@@ -1949,6 +1950,7 @@ function board14(){
   if(!ERAS[b.era])b.era='soft';
   if(typeof b.word!=='string')b.word='';
   if(typeof b.goal!=='string')b.goal='';
+  if(!b.chart||typeof b.chart!=='object')b.chart={asc:0,placements:[]};
   if(!Array.isArray(b.tiles))b.tiles=[];
   if(!Array.isArray(b.bingo)||!b.bingo.length){
     b.bingo=BINGO_DEF.slice(0,12).concat(['FREE'],BINGO_DEF.slice(12));
@@ -2378,14 +2380,8 @@ var BCATS=[
  {id:'appearance',name:'Appearance & self-confidence',icon:'❀',statement:'I feel beautiful and confident.',live:null},
  {id:'education',name:'Education & new skills',icon:'⌘',statement:'I grow through everything I learn.',live:'exam'}
 ];
-var PLACE=[
- {g:'☉',n:'Sun',lon:249.30},{g:'☽',n:'Moon',lon:348.08},{g:'☿',n:'Mercury',lon:274.10},
- {g:'♀',n:'Venus',lon:217.17},{g:'♂',n:'Mars',lon:216.38},{g:'♃',n:'Jupiter',lon:138.02},
- {g:'♄',n:'Saturn',lon:56.10},{g:'♅',n:'Uranus',lon:325.48},{g:'♆',n:'Neptune',lon:308.93},
- {g:'♇',n:'Pluto',lon:257.50},{g:'☊',n:'Node',lon:68.10},{g:'⚸',n:'Lilith',lon:23.22},
- {g:'⚷',n:'Chiron',lon:278.70}
-];
-var ASC_LON=59.12;
+var PLACE=[];
+var ASC_LON=0;
 var AFF_BUILTIN=[
  'I deserve the life I am working towards.',
  'Even the moon passes through phases to return to full — healing takes time.',
@@ -2426,6 +2422,7 @@ function board15(){
   });
   if(typeof b.word!=='string')b.word='';
   if(typeof b.goal!=='string')b.goal='';
+  if(!b.chart||typeof b.chart!=='object')b.chart={asc:0,placements:[]};
   return b;
 }
 function ang15(lon){return (180+(lon-ASC_LON))*Math.PI/180}
@@ -2456,6 +2453,7 @@ function achCount15(){
   return c;
 }
 function wheel15(){
+  var CH=(S.board&&S.board.chart)||{}; if(typeof CH.asc==='number')ASC_LON=CH.asc; var places=Array.isArray(CH.placements)?CH.placements:[];
   var s='<svg viewBox="-14 -14 328 328" style="width:min(80vw,310px);height:auto;display:block;margin:0 auto" role="img" aria-label="Personal zodiac wheel">';
   s+='<circle cx="150" cy="150" r="142" fill="none" stroke="#b7a5ca" stroke-width="1" opacity=".65"/>';
   s+='<circle cx="150" cy="150" r="120" fill="none" stroke="#b7a5ca" stroke-width="1" opacity=".8"/>';
@@ -2470,8 +2468,8 @@ function wheel15(){
   }
   s+='<circle cx="150" cy="150" r="88" fill="none" stroke="#b7a5ca" stroke-width=".8" opacity=".5"/>';
   var asp=[[0,9,'conj'],[0,1,'opp']];
-  for(var x1=0;x1<PLACE.length;x1++)for(var x2=x1+1;x2<PLACE.length;x2++){
-    var dd=Math.abs(PLACE[x1].lon-PLACE[x2].lon)%360;if(dd>180)dd=360-dd;
+  for(var x1=0;x1<places.length;x1++)for(var x2=x1+1;x2<places.length;x2++){
+    var dd=Math.abs(places[x1].lon-places[x2].lon)%360;if(dd>180)dd=360-dd;
     var kind=null,col='';
     if(dd<=8)continue;
     else if(Math.abs(dd-60)<=5){kind='sextile';col='#7aa2f7'}
@@ -2479,10 +2477,10 @@ function wheel15(){
     else if(Math.abs(dd-120)<=7){kind='trine';col='#7aa2f7'}
     else if(Math.abs(dd-180)<=8){kind='opposition';col='#e5486c'}
     if(!kind)continue;
-    var p1=pt15(PLACE[x1].lon,84),p2=pt15(PLACE[x2].lon,84);
+    var p1=pt15(places[x1].lon,84),p2=pt15(places[x2].lon,84);
     s+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="'+col+'" stroke-width="1" opacity=".45"/>';
   }
-  PLACE.forEach(function(pl,i){
+  places.forEach(function(pl,i){
     var r=100+(i%2)*14,p=pt15(pl.lon,r);
     s+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+5).toFixed(1)+'" text-anchor="middle" font-size="15" fill="#f1eaf0">'+pl.g+'<title>'+pl.n+'</title></text>';
   });
@@ -2575,6 +2573,17 @@ function overlay15(){
     +(linkMap[cid]&&linkMap[cid]!=='Board'?btn('z15tilelink','Open in app →',0,'data-i="'+linkMap[cid]+'"'):'')+'</div>'
     +'</div></div>';
 }
+function sunLine15(){
+  try{
+    var ch=(S.board&&S.board.chart)||{},pl=Array.isArray(ch.placements)?ch.placements:[];
+    if(!pl.length)return 'SUN ✦ MOON ✦ RISING';
+    var names=['ARIES','TAURUS','GEMINI','CANCER','LEO','VIRGO','LIBRA','SCORPIO','SAGITTARIUS','CAPRICORN','AQUARIUS','PISCES'];
+    function sn(lon){return names[Math.floor((((lon%360)+360)%360)/30)]}
+    function find(n){for(var i=0;i<pl.length;i++)if(pl[i].n===n)return pl[i];return null}
+    var sun=find('Sun'),moon=find('Moon');
+    return (sun?('SUN IN '+sn(sun.lon)):'SUN')+' ✦ '+(moon?('MOON IN '+sn(moon.lon)):'MOON')+' ✦ RISING IN '+sn(typeof ch.asc==='number'?ch.asc:ASC_LON);
+  }catch(e){return 'SUN ✦ MOON ✦ RISING'}
+}
 function poster15(){
   var b=board15(),u=ui15(),edit=!!u.boardEdit;
   var tiles=BCATS.map(function(c){
@@ -2610,7 +2619,7 @@ function poster15(){
     +'<div style="text-align:center;margin-top:4px">'+goalHtml+'</div>'
     +'<div style="text-align:center;font-size:10px;letter-spacing:2.5px;color:#b7a5ca;margin-top:8px;text-transform:uppercase">My personal cosmos</div>'
     +wheel15()
-    +'<div style="text-align:center;font-size:11px;letter-spacing:1.5px;color:#c8c9d4;margin-top:2px">SUN IN SAGITTARIUS ✦ MOON IN PISCES ✦ RISING IN TAURUS</div>'
+    +'<div style="text-align:center;font-size:11px;letter-spacing:1.5px;color:#c8c9d4;margin-top:2px">'+esc(sunLine15())+'</div>'
     +'<div style="text-align:center;font-size:10px;color:#b7a5ca;margin-top:2px">✦ '+achCount15()+' star(s) lit · tap the moon for an affirmation</div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px">'+tiles+'</div>'
     +'<div style="background:#30263b;border:1px solid rgba(200,185,215,.22);border-radius:14px;padding:12px 14px;margin-top:12px;text-align:center">'
@@ -2722,6 +2731,36 @@ document.addEventListener('click',function(e){
   }
 });
 try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit private chart fetch: placements live only in private repo + this device ===== */
+(function(){
+'use strict';
+function fetchChart19(){
+  try{
+    if(S.board&&S.board.chart&&Array.isArray(S.board.chart.placements)&&S.board.chart.placements.length)return;
+    var pat='';
+    try{pat=localStorage.getItem('moonlit-pat')||''}catch(e){}
+    if(!pat)return;
+    fetch('https://api.github.com/repos/Paczarja/Moonlit-State/contents/push-state.json?ref=main',{headers:{'Authorization':'Bearer '+pat,'Accept':'application/vnd.github+json'}})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+      .then(function(j){
+        var bin=atob(String(j.content||'').replace(/\s/g,''));
+        var bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        var st=JSON.parse(new TextDecoder().decode(bytes));
+        if(st.chart&&Array.isArray(st.chart.placements)&&st.chart.placements.length){
+          if(!S.board||typeof S.board!=='object')S.board={};
+          S.board.chart=st.chart;
+          save();
+          try{render()}catch(e){}
+        }
+      })
+      .catch(function(){});
+  }catch(e){}
+}
+setTimeout(fetchChart19,2000);
 })();
 </script></body></html>
 
