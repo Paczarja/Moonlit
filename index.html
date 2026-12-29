@@ -126,7 +126,7 @@ let DB,UID,rt,last,gt='2027',ed=0,pa=0,openM={},openT={},copy='';
 const TY={Work:'☕',Uni:'💫',Exam:'🔮','Self-care':'🌸',Important:'❤️',Trip:'✈️'};
 function examMode(k){const x=[...(S.exams||[]),...(S.events||[]).filter(e=>e.type==='Exam')].filter(e=>e.d&&(e.type||'Exam')==='Exam');return x.length?x.some(e=>e.d>=k&&e.d<=add(k,9)):k>='2027-01-20'&&k<='2027-02-05'}
 const evs=k=>[...evs0(k),...(S.exams||[]).filter(e=>e.d===k).map(e=>{const ty='Exam';return{t:e.t||'Deadline',time:e.time||'',end:e.end||'',type:ty,virtual:1}}),...(S.trips||[]).filter(t=>t.from&&k>=t.from&&k<=(t.to||t.from)).map(t=>({t:t.name,type:'Trip',virtual:1}))],evs0=k=>(S.events||[]).map((e,i)=>({...e,i})).filter(e=>{if(e.d===k)return true;if((e.rep==='Weekly'||e.rep===true)&&k>e.d&&k<=(e.until||'2027-12-31')&&Math.round((D(k)-D(e.d))/864e5)%7===0)return true;if(e.rep==='Yearly'){const p=String(e.d||'').split('-');if(p.length<3)return false;let dd=+p[2];const y=+k.slice(0,4),leap=(y%4===0&&y%100!==0)||y%400===0;if(+p[1]===2&&dd===29&&!leap)dd=28;return k.slice(5)===String(p[1]).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}return false}).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-const evRow=(e,x=1)=>`<div class="row"><span>${TY[e.type]||'❤️'}</span><div class="g">${esc(e.t)}<div class="mut">${esc(e.time?(e.end?e.time+'–'+e.end:e.time):(e.end?'till '+e.end:''))}${e.rep==='Yearly'?' · yearly':(e.rep==='Weekly'||e.rep===true)?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','✎',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`;
+const evRow=(e,x=1)=>`<div class="row"><span>${TY[e.type]||'❤️'}</span><div class="g">${esc(e.t)}<div class="mut">${esc(e.time?(e.end?e.time+'–'+e.end:e.time):(e.end?'till '+e.end:''))}${e.rep==='Yearly'?' · yearly':(e.rep==='Weekly'||e.rep===true)?' · weekly':''}</div></div>${x&&!e.virtual?btn('zedit','<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',0,`data-i="${e.id}" class="ic" aria-label="Edit plan"`)+btn('del','×',0,`data-l="events" data-i="${e.i}" aria-label="Delete plan"`):''}</div>`;
 const sel=(p,v,o)=>`<select data-p="${p}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
 const tog=(a,i,open,title,h='h2')=>`<button class="tog" data-a="${a}" data-i="${i}" aria-expanded="${!!open}"><${h}>${title}</${h}><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${open?'M6 9l6 6 6-6':'M9 6l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
 function form(){const n=S['@n']||{};return card(n.id?'Edit plan':'Add a plan',inp('@n.t',n.t,'text','placeholder="What should you remember?"')+`<div class="row">${inp('@n.d',n.d||date,'date','aria-label="Date"')}${inp('@n.time',n.time,'time','aria-label="Start time, optional"')}<span class="mut">to</span>${inp('@n.end',n.end,'time','aria-label="End time, optional"')}</div><div class="row">${sel('@n.type',n.type,Object.keys(TY))}${sel('@n.rep',n.rep,['Once','Weekly','Yearly'])}</div><div class="row"><span class="mut">Remind me</span>${sel('@n.remind',n.remind||'No reminder',['No reminder','1 day before','2 days before','7 days before'])}</div>${n.rep==='Weekly'?`<label class="row"><span class="mut">Until</span>${inp('@n.until',n.until,'date')}</label>`:''}<div class="row">${btn('zev',n.id?'Save changes':'+ Add to calendar',1)}${n.id?btn('zcancel','Cancel',0):''}</div>${n.id&&n.rep==='Weekly'?'<p class="mut">Changes apply to every repeat.</p>':''}`)}
@@ -153,7 +153,7 @@ if(view==='Month'){const first=date.slice(0,8)+'01',start=mon(first),mo=first.sl
 let list='';for(let k=first;k.slice(0,7)===mo;k=add(k,1))list+=evs(k).map(e=>`<div class="lab">${D(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})}</div>${evRow(e)}`).join('');
 return nav2+card('',arrows(D(first).toLocaleDateString('en-GB',{month:'long'}))+`<div class="cal" style="margin-top:12px">${c}</div><div class="mut" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">${Object.entries(TY).map(([n,e])=>`<span>${e} ${n}</span>`).join('')}</div>`)+form()+card('This month’s plans',list||none)+card('Monthly milestone',area((cyc()?'more.'+(cyc()-1):'miles')+'.'+(+date.slice(5,7)-1)%3,(cyc()?S.more[cyc()-1]:S.miles)[(+date.slice(5,7)-1)%3],'Milestone'))}
 const m=mon(date);return nav2+card('',arrows('Week of '+D(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+[0,1,2,3,4,5,6].map(i=>{const k=add(m,i);return `<div class="row sub" style="align-items:flex-start">${btn('zsel',D(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}),k===date,`data-i="${k}" style="width:82px;flex:none"`)}<div class="g">${evs(k).map(e=>evRow(e)).join('')}</div></div>`}).join(''))+form()},
-Goals(){const c=`<div class="chips">${[['2027','2027'],['30','30 before 30'],['az','Travel A–Z']].map(([k,l])=>btn('zgt',l,gt===k,`data-i="${k}"`)).join('')}</div>`;
+Goals(){const c=`<div class="chips">${[['2027','2027'],['30','30 before 30'],['az','Travel A–Z'],['steps','Small steps']].map(([k,l])=>btn('zgt',l,gt===k,`data-i="${k}"`)).join('')}</div>`;
 if(gt==='2027')return c+card('My big 2027 goals',checks('big')+plus('big','+ Add big goal'));
 if(gt==='az'){const L=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],n=L.filter(x=>(S.az[x]||'').trim()).length;return c+card('Countries from A to Z',`<div class="mut">${n} of 26 letters explored</div>${bar(n,26)}<p class="mut"><span class="plan">(In brackets)</span> means planned. It counts once it’s in Visited.</p><div style="margin-top:10px">`+L.map(x=>`<div class="row"><h3 style="width:26px;flex:none">${x}</h3><div class="g az">${inp('az.'+x,S.az[x],'text',`placeholder="Visited" aria-label="Visited, ${x}"`)}${inp('azp.'+x,S.azp[x],'text',`placeholder="Planned" aria-label="Planned, ${x}"`)}</div></div>`).join('')+'</div>')}if(gt==='30')return c+card('30 things before I’m 30',`<div class="mut">${S.bucket.filter(x=>x.ok).length} done, ${S.bucket.length} of 30 written</div>${bar(S.bucket.filter(x=>x.ok).length,30)}`+checks('bucket')+plus('bucket','+ Add a dream'));
 return c+AREAS.map((n,a)=>{const gs=S.goals.filter(g=>g.area===a),p=gs.length?gs.reduce((t,g)=>t+Math.min(1,g.t?g.v/g.t:0),0)/gs.length:0;return card(n,con(a,p)+(a===0?gauge(avg('sleep')):'')+S.goals.map((g,i)=>g.area!==a?'':`<div class="row">${inp(`goals.${i}.title`,g.title)}${btn('del','×',0,`data-l="goals" data-i="${i}" aria-label="Delete goal"`)}</div><div class="row">${g.auto||g.id==='money'?`<b>${g.v}</b>`:inp(`goals.${i}.v`,g.v,'number','style="width:90px"')}<span class="mut">of</span>${inp(`goals.${i}.t`,g.t,'number','style="width:90px"')}${g.auto||g.id==='money'?`<span class="mut">${esc(g.unit)}</span>`:inp(`goals.${i}.unit`,g.unit,'text','style="width:90px" placeholder="unit" aria-label="Unit"')}</div>${bar(g.v,g.t)}`).join('')+`<p>${btn('goal','+ Add goal',0,`data-i="${a}"`)}</p>`)}).join('')},
@@ -178,8 +178,8 @@ azLook();app.querySelectorAll('textarea').forEach(x=>{if(x.value){x.style.height
 app.querySelectorAll('[data-img]').forEach(async im=>im.src=await photoSrc(im.dataset.img))}
 let slot=0,chain=Promise.resolve();
 async function push(){const j=JSON.stringify(S),u=S.u,nx=slot^1,n=Math.ceil(j.length/40000);for(let k=0;k<n;k++)await DB.doc(`data/users/${UID}/planner/parts/s${nx}-${k}`).set({p:j.slice(k*40000,(k+1)*40000)});await ref.set({u,slot:nx,n});slot=nx}
-function save(){S.u=Date.now();try{localStorage.setItem('moonlit',JSON.stringify(S))}catch(e){}clearTimeout(timer);if(ref&&canSave)timer=setTimeout(()=>{chain=chain.then(push).then(()=>msg='').catch(()=>{msg='Couldn’t sync just now. Your changes are kept on this device.';render()})},700)}
-document.addEventListener('change',e=>{const el=e.target,p=el.dataset.ph,file=el.files?.[0];if(!p||!file)return;const im=new Image();im.onload=async()=>{const r=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(async bl=>{try{const as=await window.claude?.use('assets');if(as){const r=await as.upload(bl);set(p+'.img',r.id)}else{const id='p'+Date.now();try{localStorage.setItem('ph'+id,c.toDataURL('image/jpeg',.75))}catch(e){}set(p+'.img',id)}save();msg=''}catch(e){msg='That photo couldn’t be saved.'}render()},'image/jpeg',.75)};im.src=URL.createObjectURL(file)});
+function save(){S.u=Date.now();try{localStorage.setItem('moonlit',JSON.stringify(S))}catch(e){msg='Storage full: recent changes may not be saved after reload. Export a backup and free up space (photos take the most).';try{render()}catch(x){}}clearTimeout(timer);if(ref&&canSave)timer=setTimeout(()=>{chain=chain.then(push).then(()=>msg='').catch(()=>{msg='Couldn’t sync just now. Your changes are kept on this device.';render()})},700)}
+document.addEventListener('change',e=>{const el=e.target,p=el.dataset.ph,file=el.files?.[0];if(!p||!file)return;const im=new Image();im.onload=async()=>{const r=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(async bl=>{try{const as=await window.claude?.use('assets');if(as){const r=await as.upload(bl);set(p+'.img',r.id)}else{const id='p'+Date.now();let storedOk=true;try{localStorage.setItem('ph'+id,c.toDataURL('image/jpeg',.75))}catch(e){storedOk=false}if(storedOk)set(p+'.img',id);else msg='Storage full: photo not saved.'}save();msg=''}catch(e){msg='That photo couldn’t be saved.'}render()},'image/jpeg',.75)};im.src=URL.createObjectURL(file)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i,n}=b.dataset;if(['ztrm','zpen','zsave','zbk','ztxt','zyes','zno','zedit','zcancel'].includes(a))return;
 if(a==='tab'||a==='cloud'){ed=pa=0;openM={};openT={};copy='';if(i==='Today'){const t=iso(new Date());date=t}}else if(a[0]!=='z')return;
 else if(a==='zsel')date=i;else if(a==='zday')date=add(date,+n);else if(a==='zgt')gt=i;else if(a==='zst')S.st=i;else if(a==='zed')ed^=+i;else if(a==='zpa')pa^=1;else if(a==='zm')openM[i]=b.getAttribute('aria-expanded')!=='true';else if(a==='zi')openT[i]=!openT[i];
@@ -219,7 +219,7 @@ const readable=(o,d=0)=>Object.entries(o).filter(([k,v])=>!['id','img','u','@n']
 async function give(name,data){const d=await window.claude?.use('downloads');if(d){try{await d.save({filename:name,data});note+=' Saved: '+name}catch(e){note='The file wasn’t saved.'}return}try{const blob=new Blob([data],{type:name.endsWith('.json')?'application/json':'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);note+=' Downloaded: '+name}catch(e){note='The file wasn’t saved.'}}
 async function backup(){note='';const photos={};let miss=0;for(const x of [...ideas(),...((S.board&&S.board.tiles)||[]).filter(t=>t.photo).map(t=>({img:t.photo})),...((S.board&&S.board.weeks)||[]).filter(Boolean).map(id=>({img:id}))])try{const im=new Image();im.src=await photoSrc(x.img);await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);photos[x.img]=c.toDataURL('image/jpeg',.85)}catch(e){miss++}
 if(miss)note=`Warning: ${miss} photo(s) couldn’t be included.`;await give(`moonlit-backup-${iso(new Date())}.json`,JSON.stringify({moonlit:1,S,photos}))}
-async function restore(){const{S:n,photos}=pending;let miss=0;const as=await window.claude?.use('assets');for(const t of n.thesis||[])for(const x of t.ideas||[])if(photos[x.img])try{const[h,b]=photos[x.img].split(',');if(as){x.img=(await as.upload(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'image/jpeg'}))).id}else{const nid='p'+Date.now()+Math.floor(Math.random()*9999);try{localStorage.setItem('ph'+nid,photos[x.img])}catch(e){}x.img=nid}}catch(e){miss++}
+async function restore(){const{S:n,photos}=pending;let miss=0;const as=await window.claude?.use('assets');for(const t of n.thesis||[])for(const x of t.ideas||[])if(photos[x.img])try{const[h,b]=photos[x.img].split(',');if(as){x.img=(await as.upload(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'image/jpeg'}))).id}else{const nid='p'+Date.now()+Math.floor(Math.random()*9999);let ok2=true;try{localStorage.setItem('ph'+nid,photos[x.img])}catch(e){ok2=false}if(ok2)x.img=nid;else miss++}}catch(e){miss++}
 for(const t of (n.board&&n.board.tiles||[]))if(t.photo&&photos[t.photo])try{const nid='p'+Date.now()+Math.floor(Math.random()*9999);localStorage.setItem('ph'+nid,photos[t.photo]);t.photo=nid}catch(e){miss++}
 if(n.board&&Array.isArray(n.board.weeks))for(let wi=0;wi<n.board.weeks.length;wi++){const wid=n.board.weeks[wi];if(wid&&photos[wid])try{const nid2='p'+Date.now()+Math.floor(Math.random()*9999);localStorage.setItem('ph'+nid2,photos[wid]);n.board.weeks[wi]=nid2}catch(e){miss++}}
 S={...DEF,...n};pending=null;save();note=miss?`Restored, but ${miss} photo(s) failed. Keep your backup file.`:'Everything is restored.'}
@@ -245,20 +245,20 @@ const arrows=`<div class="step" style="margin:10px 0">${btn('zday','‹',0,'data
 return card('Sunday check-in',`<div class="step"><div><div class="lab">Spent this week</div><h3>${sum(days).toLocaleString()} zł</h3></div><div><div class="lab">No-spend days</div><h3>✦ ${zero}</h3></div></div>${prev?`<div class="mut">Week before: ${prev.toLocaleString()} zł</div>`:''}${arrows}`+days.map(k=>`<label class="row"><span class="g">${D(k).toLocaleDateString('en-GB',{weekday:'long'})}${(S.spend[k]?.a??'')!==''&&+S.spend[k].a===0?' <span class="mut">✦ no spend</span>':''}</span>${inp(`spend.${k}.a`,S.spend[k]?.a,'number','min="0" style="width:110px" placeholder="zł"')}</label>`).join('')+`<p class="mut">Type 0 for a day you spent nothing. Paid trip costs are added for you, so don’t type them here.</p><div class="lab">What did I notice?</div>${area(`spend.${m}.note`,S.spend[m]?.note,'Habits, temptations, small wins')}`)}
 V.Finances=()=>money0().replace('<section class="card"><h2>One month',()=>checkIn()+'<section class="card"><h2>One month');
 
-let ct='Move',tiny=0,run=null,br=null,ac;
+let ct='Awaken',tiny=0,run=null,br=null,ac;
 const today=()=>{const t=iso(new Date());return t},mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const linkTo=u=>/^https?:/.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--a)">Open link ↗</a>`:'';
 function chime(){try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=528;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.6)}catch(e){}}
 function tickHabit(id){const k=today(),d=S.days[k]||(S.days[k]={done:{},top:[]});(d.done=d.done||{})[id]=true;save()}
 function state(){if(!run)return null;const el=Math.floor((Date.now()-run.at)/1000);if(run.kind==='med')return{left:Math.max(0,run.total-el),label:'Breathe and rest',over:el>=run.total};
-const{work,rest,rounds}=run,len=work+rest,total=len*rounds-rest,r=Math.floor(el/len),in_=el%len,w=in_<work;return{left:Math.max(0,(w?work:len)-in_),label:(w?'Move':'Rest')+` · round ${Math.min(rounds,r+1)} of ${rounds}`,over:el>=total}}
+const{work,rest,rounds}=run,len=work+rest,total=len*rounds-rest,r=Math.floor(el/len),in_=el%len,w=in_<work;return{left:Math.max(0,(w?work:len)-in_),label:(w?'Awaken':'Rest')+` · round ${Math.min(rounds,r+1)} of ${rounds}`,over:el>=total}}
 setInterval(()=>{const x=state();if(!x)return;const a=document.getElementById('tm'+run.kind),b=document.getElementById('lb'+run.kind);if(x.over){tickHabit(run.kind==='med'?'calm':'move');msg=run.kind==='med'?'Meditation complete ✦':'Workout complete ✦';run=null;chime();return render()}if(b&&b.textContent&&b.textContent!==x.label)chime();if(a)a.textContent=mmss(x.left);if(b)b.textContent=x.label},250);
 function breathe(){const o=document.getElementById('orb'),t=document.getElementById('orbT');if(!br||!o)return;const p=(Date.now()-br)%10000<4000;o.style.transform=`scale(${p?1:.6})`;o.style.transitionDuration=p?'4s':'6s';t.textContent=p?'Breathe in':'Breathe out'}
 setInterval(breathe,200);
 NAME.Calm='Body Care';TABS.push('Calm');
-V.Calm=()=>{const k=date,d=day(k),x=state(),head=`<div class="chips">${['Move','Calm'].map(v=>btn('zct',v,ct===v,`data-i="${v}"`)).join('')}</div>`;
+V.Calm=()=>{const k=date,d=day(k),x=state(),head=`<div class="chips">${['Awaken','Unwind'].map(v=>btn('zct',v,ct===v,`data-i="${v}"`)).join('')}</div>`;
 const list=(l,title,add,extra,ph)=>`<h2 style="margin:0 0 12px 4px">${title}</h2>`+S[l].map((m,i)=>card('',`<div class="row">${inp(`${l}.${i}.t`,m.t,'text','placeholder="Name"')}${del(l,i)}</div>${extra(m,i)}<div class="row">${inp(`${l}.${i}.link`,m.link,'url','placeholder="Paste a link"')}${linkTo(m.link)}</div>${area(`${l}.${i}.n`,m.n,ph)}`)).join('')+`<p style="margin-bottom:28px">${plus(l,add)}</p>`;
-if(ct==='Move'){const items=tiny?S.routine.slice(0,1):S.routine,f=S.feel[k]||{},sel5=(p,v)=>`<select data-p="${p}" style="width:110px">${['','1','2','3','4','5'].map(o=>`<option value="${o}" ${o===(v||'')?'selected':''}>${o||'–'}</option>`).join('')}</select>`;
+if(ct==='Awaken'){const items=tiny?S.routine.slice(0,1):S.routine,f=S.feel[k]||{},sel5=(p,v)=>`<select data-p="${p}" style="width:110px">${['','1','2','3','4','5'].map(o=>`<option value="${o}" ${o===(v||'')?'selected':''}>${o||'–'}</option>`).join('')}</select>`;
 return head+card('Today’s routine',btn('zctiny',tiny?'5-minute version on':'5-minute version',tiny)+items.map(r=>`<div class="row">${btn('zcr',d.rt?.[r.id]?'★':'☆',d.rt?.[r.id],`data-i="${r.id}" style="width:42px;padding:0" aria-label="Done"`)}<div class="g">${inp(`routine.${S.routine.indexOf(r)}.t`,r.t)}</div>${del('routine',S.routine.indexOf(r))}</div>`).join('')+(tiny?'':plus('routine','+ Add step')))
 +card('Workout timer',`<div style="text-align:center"><h1 id="tmwork">${x&&run.kind==='work'?mmss(x.left):mmss(+S.tm.work||30)}</h1><div class="mut" id="lbwork">${x&&run.kind==='work'?x.label:'Ready when you are'}</div><p>${run?.kind==='work'?btn('zcstop','Stop',1):btn('zcwork','Start',1)}</p></div>`)
 +card('Timer settings',[['work','Move, seconds'],['rest','Rest, seconds'],['rounds','Rounds']].map(([p,l])=>`<label class="row"><span class="g">${l}</span>${inp('tm.'+p,S.tm[p],'number','style="width:90px" min="1"')}</label>`).join(''))
@@ -1596,7 +1596,7 @@ try{var _c10=V.Cloud;if(_c10)V.Cloud=function(){
 }}catch(e){}
 try{var _t10=V.Today;if(_t10)V.Today=function(){
   var out=_t10();
-  try{out=out.replace(/<button[^>]*data-i="Answers"[^>]*>[\s\S]*?<\/button>/,'')}catch(e){}
+  try{out=out.replace(/<button[^>]*data-i="Answers"[^>]*>[\s\S]*?<\/button>/,'');out=out.replace(/<div class="sub"><button[^>]*data-a="zpa"[\s\S]*?<\/button><\/div>/,'')}catch(e){}
   return out;
 }}catch(e){}
 document.addEventListener('click',function(e){
@@ -1835,6 +1835,7 @@ try{render()}catch(e){}
 'use strict';
 function ui13(){try{if(typeof S==='undefined')return{}}catch(e){return{}} if(!S.ui||typeof S.ui!=='object')S.ui={}; return S.ui}
 function listsArr(){if(!Array.isArray(S.lists))S.lists=[];return S.lists}
+var PENSVG13='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function listsView(){
   try{
     var lists=listsArr();
@@ -1851,7 +1852,7 @@ function listsView(){
           +(editing?btn('z13delitem','×',0,'data-i="'+li+'" data-n="'+ii+'" aria-label="Delete item"'):'')+'</div>';
       });
       if(editing)inner+='<div class="row"><div class="g"><input id="newItem'+li+'" type="text" placeholder="New item" aria-label="New item"></div><button type="button" data-a="z13additem" data-i="'+li+'">+ Add item</button></div>';
-      h+='<section class="card own"><div class="row"><h2 style="flex:1;margin:0">'+esc(L.title||'List')+'</h2>'+btn('z15listedit','✎',editing,'data-i="'+li+'" aria-label="Edit list" style="width:36px;height:36px;padding:0;border-radius:50%;flex:none"')+'</div>'+inner+'</section>';
+      h+='<section class="card own"><button type="button" class="pen" data-a="z15listedit" data-i="'+li+'" aria-label="Edit list" aria-pressed="'+editing+'">'+PENSVG13+'</button><div class="row"><h2 style="flex:1;margin:0;padding-right:48px">'+esc(L.title||'List')+'</h2></div>'+inner+'</section>';
     });
     return h;
   }catch(e){return''}
@@ -1892,7 +1893,7 @@ try{var _r13=V.Reflect;if(_r13)V.Reflect=function(){
         var en=(si+1<starts.length)?starts[si+1]:out.length;
         var seg=out.substring(starts[si],en);
         if(seg.indexOf('What went well')>=0||seg.indexOf('proud of')>=0||seg.indexOf('What felt heavy')>=0)qSegs.push(seg);
-        else if(seg.indexOf('Last week at a glance')>=0||seg.indexOf('<svg')>=0)pSegs.push(seg);
+        else if(seg.indexOf('Last week at a glance')>=0||seg.indexOf('These 3 months')>=0||seg.indexOf('Savings by month')>=0||seg.indexOf('Saved each month')>=0||seg.indexOf('<svg')>=0)pSegs.push(seg);
         else qSegs.push(seg);
       }
       return chips+(sub==='Progress'?pSegs.join(''):qSegs.join(''));
@@ -1940,6 +1941,7 @@ try{render()}catch(e){}
 'use strict';
 var ERAS={soft:'linear-gradient(135deg,#f3e8ff,#fce7f3)',glow:'linear-gradient(135deg,#312e81,#db2777)',focus:'linear-gradient(135deg,#1e293b,#475569)',wellness:'linear-gradient(135deg,#064e3b,#34d399)',sunshine:'linear-gradient(135deg,#92400e,#f59e0b)'};
 var PALETTE=['#7a68c4','#ec7fb8','#5f86d8','#3fae8a','#d99a2b','#c44fd0'];
+var PENSVG14='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var BINGO_DEF=['See a concert','Take a trip somewhere new','Learn a new skill','Watch the sunrise','Read 12 books','Try a new cuisine','No-phone evening','Finish a creative piece','Visit family','Say yes to something scary','Learn 100 words of a language','Plant something and watch it grow','Swim in the sea','Dance badly in public','Write a letter by hand','Take myself on a date','Fix something broken','Watch a classic film','Smile at strangers','Try a sport I have never done','Cook a recipe from scratch','Look at stars','Do a random act of kindness','Say no to one thing that drains me'];
 function board14(){
   if(!S.board||typeof S.board!=='object')S.board={};
@@ -2097,8 +2099,8 @@ function boardView(){
     var qi=((qd%QUOTES14.length)+QUOTES14.length)%QUOTES14.length;
     var quoteCard='<section class="card" style="text-align:center;padding:22px 18px"><div style="font-size:20px;color:var(--a)">☾</div><p style="font-family:Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;margin:8px 0 6px">“'+esc(QUOTES14[qi])+'”</p><p class="mut" style="font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin:0">Quote for today</p></section>';
     var bo=(S.ui&&S.ui.boardOpen)||{};
-    var togHead=function(key,title){return '<button class="tog" data-a="z15btog" data-i="'+key+'" aria-expanded="'+!!bo[key]+'"><h2>'+title+'</h2><span class="chev">›</span></button>'};
-    var bingoSec='<section class="card"><div class="row" style="align-items:flex-start"><h2 style="flex:1;margin:0">2027 Bingo</h2>'+btn('z14bingoedit','✎',editB,'aria-label="Edit bingo squares" style="width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:12px;flex:none;align-self:flex-start;font-size:16px"')+'</div>'+bingo+'</section>';
+    var togHead=function(key,title){return '<button class="tog" data-a="z15btog" data-i="'+key+'" aria-expanded="'+!!bo[key]+'"><h2>'+title+'</h2><span class="chev">'+(bo[key]?'⌄':'›')+'</span></button>'};
+    var bingoSec='<section class="card"><button type="button" class="pen" data-a="z14bingoedit" aria-label="Edit bingo squares" aria-pressed="'+editB+'">'+PENSVG14+'</button><div class="row"><h2 style="flex:1;margin:0;padding-right:48px">2027 Bingo</h2></div>'+bingo+'</section>';
     var photosSec='<section class="card">'+togHead('photos','One photo per week')+(bo.photos?weeksCard:'')+'</section>';
     var letterSec='<section class="card">'+togHead('letter','Letter to future me')+(bo.letter?letter:'')+'</section>';
     return card('2027 Board',head)+quoteCard
@@ -2128,7 +2130,9 @@ function uploadPhoto14(file,maxDim,cb){
       var c=document.createElement('canvas');c.width=w;c.height=h;
       c.getContext('2d').drawImage(im,0,0,w,h);
       var id='p'+Date.now()+Math.floor(Math.random()*9999);
-      try{localStorage.setItem('ph'+id,c.toDataURL('image/jpeg',.8))}catch(e){}
+      var savedOk=true;
+      try{localStorage.setItem('ph'+id,c.toDataURL('image/jpeg',.8))}catch(e){savedOk=false}
+      if(!savedOk){if(window.__moonlitToast)window.__moonlitToast('Storage full','This photo could not be saved on this device.');cb(null);return}
       cb(id);
     }catch(e){cb(null)}
   };
@@ -2250,6 +2254,61 @@ document.addEventListener('click',function(e){
     }catch(err){}
     try{render()}catch(err){}
   }
+});
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit fixes: pencil circles CSS, date rollover, Goals Small steps subpage ===== */
+(function(){
+'use strict';
+var css=document.createElement('style');
+css.textContent='button[data-a="zedit"]{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;flex:none!important}button[data-a="zgt"]{padding:4px 8px!important;font-size:11px!important;min-height:0!important}.chips:has([data-a="zgt"]){flex-wrap:nowrap}.tog>.chev{margin-left:auto!important}';
+document.head.appendChild(css);
+var initToday16=iso(new Date());
+function roll16(){
+  try{
+    var nowT=iso(new Date());
+    if(date===initToday16&&nowT!==initToday16){date=nowT;initToday16=nowT;render()}
+  }catch(e){}
+}
+setInterval(roll16,60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)roll16()});
+function smallStepsView(){
+  try{
+    if(!Array.isArray(S.lists))S.lists=[];
+    var li=-1;
+    for(var i=0;i<S.lists.length;i++)if(String(S.lists[i].title||'').trim().toLowerCase()==='small goals'){li=i;break}
+    if(li<0)return card('Small steps','<p class="remnote">Your smallest steps toward becoming who you want to be — one tiny checkbox at a time. This same list also lives in Lists.</p>'+btn('z16newsteps','Create my Small goals list',1));
+    var L=S.lists[li],h='';
+    (L.items||[]).forEach(function(it,ii){
+      h+='<div class="row">'+btn('z13tog',it.ok?'★':'☆',it.ok,'data-i="'+li+'" data-n="'+ii+'" style="width:42px;padding:0" aria-label="Done"')
+        +'<div class="g">'+inp('lists.'+li+'.items.'+ii+'.t',it.t,'text','placeholder="Small step" aria-label="Small step"')+'</div>'
+        +btn('z13delitem','×',0,'data-i="'+li+'" data-n="'+ii+'" aria-label="Delete step"')+'</div>';
+    });
+    h+='<div class="row"><div class="g"><input id="newItem'+li+'" type="text" placeholder="New small step" aria-label="New small step"></div><button type="button" data-a="z13additem" data-i="'+li+'">+ Add step</button></div>';
+    return card('Small steps',h);
+  }catch(e){return''}
+}
+try{var _g16=V.Goals;if(_g16)V.Goals=function(){
+  var out=_g16();
+  try{
+    if(gt==='steps'){
+      var ai=out.indexOf('data-i="az"');
+      if(ai>=0){var cd=out.indexOf('</div>',ai);if(cd>=0)return out.substring(0,cd+6)+smallStepsView()}
+    }
+  }catch(e){}
+  return out;
+}}catch(e){}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b||b.dataset.a!=='z16newsteps')return;
+  try{
+    if(!Array.isArray(S.lists))S.lists=[];
+    S.lists.push({id:'l'+Date.now(),title:'Small goals',items:[]});
+    save();
+  }catch(err){}
+  try{render()}catch(err){}
 });
 try{render()}catch(e){}
 })();
