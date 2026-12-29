@@ -171,7 +171,7 @@ Reflect(){const k=mon(date),q=cyc()+1,f=(p,l)=>`<p>${l}</p>${area('reviews.'+p,p
 });
 function render(){clearTimeout(rt);rt=setTimeout(paint,window.event?.type==='change'?200:0)}
 function paint(){sync();const y=scrollY,a=document.activeElement?.dataset?.p,td=tab==='Today',nice=D(date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});app.classList.toggle('enter',tab!==last);last=tab;
-app.innerHTML=`<header class="${td?'':'small'}">${hero}${skyArt(tab)}<div><h1>${td?'Hello, stargazer':NAME[tab]||tab}</h1>${td?`<div class="step">${btn('zday','‹',0,'data-n="-1" aria-label="Previous day"')}<span>${nice}</span>${btn('zday','›',0,'data-n="1" aria-label="Next day"')}</div>`:''}</div></header><div class="mut" role="status">${msg}</div>`+V[tab]();
+app.innerHTML=`<header class="${td?'':'small'}">${hero}${skyArt(tab)}<div><h1>${td?'Hello, stargazer':NAME[tab]||tab}</h1>${td?`<div class="step">${btn('zday','‹',0,'data-n="-1" aria-label="Previous day"')}<span>${nice}</span>${btn('zday','›',0,'data-n="1" aria-label="Next day"')}</div>`:''}</div></header><div class="mut" role="status">${msg}</div>`+(V[tab]?V[tab]():'' );
 nav.innerHTML=['Today','Planner','Goals','Habits','More'].map(t=>btn('tab',t,t===tab,`data-i="${t}"`)).join('');document.querySelector('.fab').style.display=tab==='More'||tab==='Cloud'?'none':'';
 decorate();
 azLook();app.querySelectorAll('textarea').forEach(x=>{if(x.value){x.style.height='auto';x.style.height=Math.min(x.scrollHeight+2,440)+'px'}});if(a)app.querySelector(`[data-p="${a}"]`)?.focus({preventScroll:true});scrollTo(0,y);

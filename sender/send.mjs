@@ -41,6 +41,7 @@ const cutoff = addDaysStr(today, -2);
 for (const k of Object.keys(state.lastSent)) { const m = k.match(/\d{4}-\d{2}-\d{2}/); if (m && m[0] < cutoff) { delete state.lastSent[k]; changed = true; } }
 
 async function send(title, body, key) {
+  if (!state.subscription || !state.subscription.endpoint) return;
   if (state.lastSent[key]) return;
   if (Array.isArray(state.firedToday) && state.firedToday.includes(key)) { state.lastSent[key] = Date.now(); changed = true; return; }
   try {
@@ -70,7 +71,9 @@ async function send(title, body, key) {
 
 if (!inQuiet(rem.quiet)) {
   const habits = state.habits || [];
-  const done = new Set(state.doneToday || []);
+  let snapToday = true;
+  try { const sp = partsInTz(new Date(state.updatedAt)); snapToday = (sp.year + '-' + sp.month + '-' + sp.day) === today; } catch (e) {}
+  const done = new Set(snapToday ? (state.doneToday || []) : []);
 
   if (rem.morning && rem.morning.on && due(rem.morning.t)) {
     const t = habits.find(h => !done.has(h.id));
@@ -83,7 +86,7 @@ if (!inQuiet(rem.quiet)) {
   for (const h of habits) {
     if (h.rem && due(h.rem) && !done.has(h.id)) await send('Gentle nudge', h.t + ' - tiny version: ' + h.low, 'habit-' + h.id + '-' + today + '-' + h.rem);
   }
-  if (rem.evening && rem.evening.on && due(rem.evening.t) && !state.moodToday) {
+  if (rem.evening && rem.evening.on && due(rem.evening.t) && (!snapToday || !state.moodToday)) {
     await send('Evening log', 'How was today? Log your mood, sleep and steps whenever you are ready.', 'evening-' + today);
   }
   if (rem.bed && rem.bed.on && due(rem.bed.t)) {
@@ -98,7 +101,7 @@ if (!inQuiet(rem.quiet)) {
       else if (e.d === addDaysStr(today, 2)) await send('Exam in 2 days', (e.t || 'Exam') + ' is in 2 days. A calm study block counts.', 'exam2-' + e.d + '-' + (e.t || ''));
     }
   }
-  const suppDone = new Set(state.suppDoneToday || []);
+  const suppDone = new Set(snapToday ? (state.suppDoneToday || []) : []);
   for (const sp of (state.supp || [])) {
     if (sp.on === false || suppDone.has(sp.id) || !sp.time) continue;
     if (due(sp.time)) await send(sp.name || 'Supplement', 'Medicine: ' + (sp.name || ''), 'supp-' + sp.id + '-' + today + '-' + sp.time);
@@ -128,7 +131,7 @@ if (!inQuiet(rem.quiet)) {
     if (!evOccursOn(e, target)) continue;
     if (nowMin < 480) continue;
     const id = e.id || ('ev' + ei);
-    await send(e.t || 'Plan reminder', (lead === 1 ? 'Tomorrow: ' : 'In ' + lead + ' days: ') + (e.t || 'your plan') + (e.time ? ' at ' + e.time : ''), 'ev-' + id + '-' + target + '-lead' + lead);
+    await send(e.t || 'Plan reminder', (lead === 1 ? 'Tomorrow: ' : 'In ' + lead + ' days: ') + (e.t || 'your plan') + (e.time ? ' at ' + e.time + (e.end ? '-' + e.end : '') : ''), 'ev-' + id + '-' + target + '-lead' + lead);
   }
 
   const custom = rem.custom || [];
