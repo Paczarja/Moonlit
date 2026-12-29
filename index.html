@@ -2103,14 +2103,13 @@ function boardView(){
     var bingoSec='<section class="card own"><button type="button" class="pen" data-a="z14bingoedit" aria-label="Edit bingo squares" aria-pressed="'+editB+'">'+PENSVG14+'</button><div class="row"><h2 style="flex:1;margin:0;padding-right:48px">2027 Bingo</h2></div>'+bingo+'</section>';
     var photosSec='<section class="card">'+togHead('photos','One photo per week')+(bo.photos?weeksCard:'')+'</section>';
     var letterSec='<section class="card">'+togHead('letter','Letter to future me')+(bo.letter?letter:'')+'</section>';
-    return card('2027 Board',head)+quoteCard
-      +card('Nine areas, one year',grid)
-      +card('Vision collage',collage)
-      +bingoSec+photosSec+letterSec;
+    return quoteCard+card('Vision Board',head)
+      +bingoSec+card('Nine areas, one year',grid)
+      +photosSec+letterSec;
   }catch(e){return''}
 }
 try{TABS.push('Board')}catch(e){}
-try{NAME.Board='2027 Board'}catch(e){}
+try{NAME.Board='Vision Board'}catch(e){}
 V.Board=function(){return boardView()};
 try{var _m14=V.More;if(_m14)V.More=function(){
   var out=_m14();
@@ -2263,7 +2262,7 @@ try{render()}catch(e){}
 (function(){
 'use strict';
 var css=document.createElement('style');
-css.textContent='button[data-a="zedit"]{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;flex:none!important}button[data-a="zgt"]{padding:4px 8px!important;font-size:11px!important;min-height:0!important}.chips:has([data-a="zgt"]){flex-wrap:nowrap}.tog>.chev{margin-left:auto!important}';
+css.textContent='button[data-a="zedit"]{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;flex:none!important}button[data-a="zgt"]{padding:7px 11px!important;font-size:13px!important;min-height:34px!important}.chips:has([data-a="zgt"]){flex-wrap:nowrap}.tog>.chev{margin-left:auto!important}';
 document.head.appendChild(css);
 var initToday16=iso(new Date());
 function roll16(){
@@ -2350,6 +2349,14 @@ try{
   (S.trips||[]).forEach(function(t){(t.spots||[]).forEach(function(x){if(x.type==='Sight'){x.type='Free sight';changed17=true}})});
   if(changed17)save();
 }catch(e){}
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit build stamp (visible proof of the deployed version) ===== */
+(function(){
+'use strict';
+try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-29 · v7</p>')}}catch(e){}
 try{render()}catch(e){}
 })();
 </script></body></html>
