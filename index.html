@@ -2358,7 +2358,7 @@ try{render()}catch(e){}
 /* ===== Moonlit build stamp (visible proof of the deployed version) ===== */
 (function(){
 'use strict';
-try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-30 · v11</p>')}}catch(e){}
+try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-30 · v12</p>')}}catch(e){}
 try{render()}catch(e){}
 })();
 </script>
@@ -3352,33 +3352,10 @@ function jelly22(a,b,r,t,hue,al){
 }
 function drawSea22(t){
   var x=seaCtx22,w=innerWidth,h=innerHeight;
-  var H=Math.max(document.documentElement.scrollHeight,h*2),y=-scrollY,hz=360;
-  var g=x.createLinearGradient(0,y,0,y+H),q=hz/H;
-  [[0,'#030a1f'],[q*.98,'#173f70'],[q,'#1d5f8c'],[Math.max(q,.4),'#0a3b66'],[.68,'#06213f'],[1,'#01060f']].forEach(function(s){g.addColorStop(Math.min(1,s[0]),s[1])});
-  x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,w,h);
-  x.strokeStyle='#8fd4ee';x.lineWidth=1;
-  var i,a,b,v;
-  for(i=1;i<9;i++){
-    b=y+i*38;x.globalAlpha=.12;x.beginPath();
-    for(a=0;a<=w+20;a+=20){v=b+Math.sin(a/45+t/1400+i)*7;if(a)x.lineTo(a,v);else x.moveTo(a,v)}
-    x.stroke();
-  }
-  x.strokeStyle='#bfe6ff';x.lineWidth=1.5;
-  for(i=0;i<14;i++){
-    var yy=y+hz+i*i*1.6+i*7,s=Math.sin(t/900+i)*14,l=18+i*5;
-    x.globalAlpha=Math.max(0,.5-i*.03);x.beginPath();x.moveTo(w/2-l+s,yy);x.lineTo(w/2+l+s,yy);x.stroke();
-  }
-  var top=y+hz+120,len=H*.45,rg=x.createLinearGradient(0,top,0,top+len);
-  rg.addColorStop(0,'rgba(150,220,255,.16)');rg.addColorStop(1,'rgba(150,220,255,0)');
-  x.fillStyle=rg;x.globalAlpha=1;
-  for(i=0;i<6;i++){
-    var ax=w*i/5+Math.sin(t/2600+i*2)*30;
-    x.beginPath();x.moveTo(ax-12,top);x.lineTo(ax+14,top);x.lineTo(ax-60,top+len);x.lineTo(ax-130,top+len);x.fill();
-  }
-  x.shadowBlur=0;x.globalAlpha=1;
+  x.clearRect(0,0,w,h);x.globalAlpha=1;
   BUB22.forEach(function(p){
     var span=h+60,by=(((p[1]*span-t*.018*(0.7+p[2]))%span)+span)%span-30;
-    bubble22(p[0]*w+Math.sin(t/900+p[2]*7)*7,by,1.5+p[3]*p[3]*.9);
+    bubble22(p[0]*w+Math.sin(t/900+p[2]*7)*7,by,1.5+p[3]);
   });
   JEL22.forEach(function(j){
     var jx=((j.x*w+t*j.speed)%(w+190))-95,jy=j.y*h+Math.sin(t/2100+j.phase)*9;
@@ -3460,6 +3437,30 @@ document.addEventListener('click',function(e){
 try{new MutationObserver(function(){fixSea22()}).observe(document.body,{subtree:true,childList:true,characterData:true})}catch(e){}
 try{applySea22()}catch(e){}
 try{render();fixSea22()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit Ocean exact-copy fixes (layer 23, design only) ===== */
+(function(){
+'use strict';
+var css=document.createElement('style');
+css.textContent='#seaFx22{z-index:2}'
++':root[data-aes=sea]{--sky:url(board-art/sea-sky.jpg)}'
++':root[data-aes=sea] .celBtn21{background:rgba(30,110,160,.5)!important;border-color:rgba(150,225,255,.4)!important}'
++':root[data-aes=sea] .celRound21{background:rgba(30,110,160,.35)!important;border-color:rgba(150,225,255,.35)!important}'
++':root[data-aes=sea] .celestialBoard button.on{background:linear-gradient(135deg,#1c78b8,#17a096)!important}'
++':root[data-aes=sea] .celSheet21{background:linear-gradient(180deg,#0d3a63,#061a38)}'
++':root[data-aes=sea] .celPen21{background:rgba(30,110,160,.45);border-color:rgba(150,225,255,.35)}'
++':root[data-aes=sea] .celBingoCell21.stamped{background:linear-gradient(135deg,#1c78b8,#17a096)}'
++':root[data-aes=sea] .celBingoCell21.free{background:linear-gradient(135deg,#17a096,#35b6d8)}'
++':root[data-aes=sea] .celestialBoard input,:root[data-aes=sea] .celestialBoard textarea,:root[data-aes=sea] .celestialBoard select{border-color:rgba(140,215,255,.35)}'
++':root[data-aes=sea] .celestialBoard .celLab21{color:#a8d4ee}'
++':root[data-aes=sea] .celHoroscope21{color:#cfeeff}'
++':root[data-aes=sea] .celNote21{color:#9dbdd8}'
++':root[data-aes=sea] .tog .chev{background:rgba(110,190,235,.22)}'
++':root[data-aes=sea] button[style*="122,104,196"]{background:rgba(63,199,238,.38)!important}';
+document.head.appendChild(css);
+try{render()}catch(e){}
 })();
 </script>
 </body></html>
