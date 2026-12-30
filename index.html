@@ -2358,7 +2358,7 @@ try{render()}catch(e){}
 /* ===== Moonlit build stamp (visible proof of the deployed version) ===== */
 (function(){
 'use strict';
-try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-30 · v12</p>')}}catch(e){}
+try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-30 · v13</p>')}}catch(e){}
 try{render()}catch(e){}
 })();
 </script>
@@ -3357,10 +3357,6 @@ function drawSea22(t){
     var span=h+60,by=(((p[1]*span-t*.018*(0.7+p[2]))%span)+span)%span-30;
     bubble22(p[0]*w+Math.sin(t/900+p[2]*7)*7,by,1.5+p[3]);
   });
-  JEL22.forEach(function(j){
-    var jx=((j.x*w+t*j.speed)%(w+190))-95,jy=j.y*h+Math.sin(t/2100+j.phase)*9;
-    jelly22(jx,jy,j.r,t+j.phase*300,j.hue,j.alpha);
-  });
 }
 function loopSea22(t){
   if(!seaRun22)return;
@@ -3460,6 +3456,53 @@ css.textContent='#seaFx22{z-index:2}'
 +':root[data-aes=sea] .tog .chev{background:rgba(110,190,235,.22)}'
 +':root[data-aes=sea] button[style*="122,104,196"]{background:rgba(63,199,238,.38)!important}';
 document.head.appendChild(css);
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit Ocean jellyfish corners + mood colours (layer 24, design only) ===== */
+(function(){
+'use strict';
+var css=document.createElement('style');
+css.textContent='.seaJelly22{display:none;position:absolute;top:12px;right:14px;width:30px;height:39px;pointer-events:none;z-index:0;animation:seaJellyFloat22 6s ease-in-out infinite alternate}'
++':root[data-aes=sea] .seaJelly22{display:block}'
++':root[data-aes=sea] header>div:not(.seaJelly22):not(.sky){position:relative;z-index:1}'
++'.seaJelly22 svg{width:100%;height:100%;display:block;overflow:visible}'
++'.seaJelly22 .tent{transform-origin:50% 0;animation:seaJellySway22 3.4s ease-in-out infinite alternate}'
++'.seaJelly22 .t2{animation-delay:-1.1s}.seaJelly22 .t3{animation-delay:-2s}.seaJelly22 .t4{animation-delay:-.6s}.seaJelly22 .t5{animation-delay:-1.7s}'
++'@keyframes seaJellyFloat22{from{transform:translateY(3px)}to{transform:translateY(-3px)}}'
++'@keyframes seaJellySway22{from{transform:translateX(-1.2px) rotate(-2deg)}to{transform:translateX(1.2px) rotate(2deg)}}'
++'.seaJellyBoard22{left:4px;right:auto;top:8px;width:26px;height:34px}'
++'@media(prefers-reduced-motion:reduce){.seaJelly22,.seaJelly22 .tent{animation:none!important}}'
++':root[data-aes=sea] [data-a="mood"][data-i="Happy"]{background:#37c8dc!important}'
++':root[data-aes=sea] [data-a="mood"][data-i="Excited"]{background:#2aa8e0!important}'
++':root[data-aes=sea] [data-a="mood"][data-i="Sad"]{background:#2b6cb8!important}'
++':root[data-aes=sea] [data-a="mood"][data-i="Angry"]{background:#0f8ab0!important}'
++':root[data-aes=sea] [data-a="mood"][data-i="Stressed"]{background:#3355b0!important}'
++':root[data-aes=sea] [data-a="mood"][data-i="Meh"]{background:#8fb8cc!important}'
++':root[data-aes=sea] button[style*="#ec7fb8"]{background-color:#37c8dc!important}'
++':root[data-aes=sea] button[style*="#c44fd0"]{background-color:#2aa8e0!important}'
++':root[data-aes=sea] button[style*="#c8405f"]{background-color:#0f8ab0!important}'
++':root[data-aes=sea] button[style*="#6d4bb8"]{background-color:#3355b0!important}';
+document.head.appendChild(css);
+var JELSVG22='<svg viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="jellyGrad22" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f6ff"/><stop offset=".55" stop-color="#7cc7ea"/><stop offset="1" stop-color="#3d8fc2"/></linearGradient></defs><path d="M6 22Q6 6 20 6Q34 6 34 22Q28.5 25.5 20 23.5Q11.5 25.5 6 22Z" fill="url(#jellyGrad22)" opacity=".92"/><ellipse cx="14.5" cy="12.5" rx="4" ry="2.4" fill="#fff" opacity=".75" transform="rotate(-24 14.5 12.5)"/><g fill="none" stroke="#a5e3f7" stroke-width="1.6" stroke-linecap="round"><path class="tent t1" d="M11 24q-1.6 7 .4 12q1.8 4.6.2 9"/><path class="tent t2" d="M16 24.5q-1.2 8 .6 14q1.6 5 .4 9.5"/><path class="tent t3" d="M20.5 25q0 9 .4 15q.3 5 -.2 9"/><path class="tent t4" d="M25 24.5q1.2 8 -.6 14q-1.6 5 -.4 9.5"/><path class="tent t5" d="M29.5 24q1.6 7 -.4 12q-1.8 4.6 -.2 9"/></g><g fill="none" stroke="#5fb2de" stroke-width="2.6" stroke-linecap="round" opacity=".45"><path class="tent t3" d="M17.5 24q.8 6-.4 11"/><path class="tent t4" d="M23 24q-.8 6 .4 11"/></g></svg>';
+function addJelly22(){
+  try{
+    if(!document.documentElement||document.documentElement.dataset.aes!=='sea')return;
+    document.querySelectorAll('#app header').forEach(function(h){
+      if(!h.querySelector('.seaJelly22')){
+        var d=document.createElement('div');d.className='seaJelly22';d.innerHTML=JELSVG22;h.appendChild(d);
+      }
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){addJelly22()}).observe(document.body,{subtree:true,childList:true})}catch(e){}
+try{var _b24=V.Board;if(_b24)V.Board=function(){
+  var out=_b24();
+  try{if(document.documentElement&&document.documentElement.dataset.aes==='sea')out=out.replace('<div class="celHero21">','<div class="celHero21"><div class="seaJelly22 seaJellyBoard22">'+JELSVG22+'</div>')}catch(e){}
+  return out;
+}}catch(e){}
+addJelly22();
 try{render()}catch(e){}
 })();
 </script>
