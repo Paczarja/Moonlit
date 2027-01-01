@@ -1,5 +1,5 @@
 /* Moonlit service worker: offline app shell + notification actions + push-ready */
-var CACHE = 'moonlit-v16';
+var CACHE = 'moonlit-v17';
 var CORE = ['./', './index.html', './Moonlit%202027.html', './manifest.webmanifest', './icons/icon-192.png?v=3', './icons/icon-512.png?v=3', './board-art/bg.jpg', './board-art/card-0.jpg', './board-art/card-1.jpg', './board-art/card-2.jpg', './board-art/card-3.jpg', './board-art/card-4.jpg', './board-art/card-5.jpg', './board-art/card-6.jpg', './board-art/card-7.jpg', './board-art/card-8.jpg', './board-art/sea-top.jpg', './board-art/shell.svg', './board-art/sea-sky.jpg'];
 
 self.addEventListener('install', function (e) {

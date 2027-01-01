@@ -2358,7 +2358,7 @@ try{render()}catch(e){}
 /* ===== Moonlit build stamp (visible proof of the deployed version) ===== */
 (function(){
 'use strict';
-try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-30 · v16</p>')}}catch(e){}
+try{var _m18=V.More;if(_m18)V.More=function(){return _m18()+card('','<p class="remnote" style="text-align:center;margin:0">Moonlit build 2026-12-30 · v17</p>')}}catch(e){}
 try{render()}catch(e){}
 })();
 </script>
@@ -3548,8 +3548,10 @@ try{render()}catch(e){}
 var css=document.createElement('style');
 css.textContent='.mealLab22{display:none}section.view .mealLab22{display:inline-block;flex:none;width:62px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}'
 +'.mealSlots22{display:block;margin:2px 0 12px}.view .mealSlots22{display:none}'
-+'.mealRow22 .val.num{margin-left:auto;font-weight:600}'
-+'.mealRow22 .val.num::after{content:" kcal";font-weight:400;color:var(--mut);font-size:11px}';
++'.mealRow22 .val.num{margin-left:auto;font-size:12px;color:var(--a);font-weight:500}'
++'.mealRow22 .val.num::after{content:" kcal";font-weight:400;color:var(--mut);font-size:11px}'
++'.mealKcal22{color:var(--a);font-size:12px}'
++'.mealKcalInfo22{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;font-size:13px}';
 document.head.appendChild(css);
 var SLOTS26=[{k:'b',name:'Breakfast'},{k:'l',name:'Lunch'},{k:'s',name:'Snack'},{k:'d',name:'Dinner'},{k:'u',name:'Supper'}];
 function enabledSlots26(){
@@ -3601,17 +3603,30 @@ try{var _meals26=V.Meals;if(_meals26)V.Meals=function(){
   try{
     if(S.kcalOn){
       var tk=iso(new Date()),tot=kcalTotal26(tk),lim=kcalLimit26(),status;
-      if(tot===null)status='Nothing logged for today yet.';
-      else if(tot<=lim)status=(lim-tot)+' kcal under your limit.';
-      else status=(tot-lim)+' kcal over your limit.';
-      out+='<section class="card own"><h2>Today\u2019s kcal</h2><div class="row"><span class="g"><b>'+(tot===null?'—':tot)+'</b> kcal today</span></div><div class="row"><span class="g remnote">Daily limit (kcal)</span>'+inp('kcalLimit',S.kcalLimit||2000,'number','style="width:110px" aria-label="Daily kcal limit"')+'</div><p class="remnote">'+status+'</p></section>';
+      if(tot===null)status='nothing logged today yet — add kcal in edit mode.';
+      else if(tot<=lim)status='yayy, that is so cool! ('+(lim-tot)+' under your limit)';
+      else status='do not give up — tomorrow is a fresh start! ('+(tot-lim)+' over your limit)';
+      var info='<div class="mealKcalInfo22"><span>Today: <b>'+(tot===null?'—':tot)+' kcal</b></span><span class="remnote">'+status+'</span></div>';
+      var shopIdx=out.indexOf('<h2>Shopping</h2>'),insDone=false;
+      if(shopIdx>=0){
+        var secStart=out.lastIndexOf('<section class="card"',shopIdx);
+        var closeIdx=secStart>=0?out.lastIndexOf('</section>',secStart-1):-1;
+        if(closeIdx>=0){out=out.substring(0,closeIdx)+info+out.substring(closeIdx);insDone=true}
+      }
+      if(!insDone)out+=info;
     }
   }catch(e){}
   return out;
 }}catch(e){}
 try{var _set26=V.Settings;if(_set26)V.Settings=function(){
   var out=_set26();
-  try{out+=card('Meal tracker','<div class="row"><span class="g">Calorie tracking</span>'+btn('z26kcal',S.kcalOn?'On':'Off',!!S.kcalOn)+'</div><p class="remnote">When on, each meal can have kcal, your week shows today\u2019s total against your limit, and Habits \u2192 Tracking gains a Calories view.</p>')}catch(e){}
+  try{
+    var rows27='<div class="srow"><div class="g">Calorie tracking<div class="remnote">Kcal per meal + today\u2019s total in Meal planner.</div></div>'+btn('z26kcal',S.kcalOn?'On':'Off',!!S.kcalOn)+'</div>';
+    if(S.kcalOn)rows27+='<div class="srow"><div class="g">Daily kcal limit<div class="remnote">Used for the under/over line in Meal planner.</div></div>'+inp('kcalLimit',S.kcalLimit||2000,'number','style="width:110px" aria-label="Daily kcal limit"')+'</div>';
+    var gi27=out.indexOf('<h2>Gentle interface</h2>'),ins27=false;
+    if(gi27>=0){var en27=out.indexOf('</div></section>',gi27);if(en27>=0){out=out.substring(0,en27)+rows27+out.substring(en27);ins27=true}}
+    if(!ins27)out+=card('Meal tracker',rows27);
+  }catch(e){}
   return out;
 }}catch(e){}
 try{var _hab26=V.Habits;if(_hab26)V.Habits=function(){
@@ -3661,8 +3676,12 @@ css.textContent='.profAvatar27{width:118px;height:118px;border-radius:50%;overfl
 +'.profAvatar27 img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}'
 +'.profAvatarEmoji27{position:absolute;inset:0;display:grid;place-items:center;font-size:56px}'
 +'.profName27{font-family:Cormorant Garamond,serif;font-size:34px;line-height:1.15;text-align:center;overflow-wrap:anywhere}'
-+'.big3Row27{font-size:17px;text-align:center;margin-top:6px;overflow-wrap:anywhere}'
-+'.big3Glyph27{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:6px;background:#a855f7;color:#fff;font-size:13px;vertical-align:-6px;margin-right:3px}'
++'.big3Row27{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:17px;margin-top:6px}'
++'.big3Item27{display:inline-flex;align-items:center;gap:6px}'
++'.big3Glyph27{display:inline-grid;place-items:center;width:23px;height:23px;flex:none;border-radius:6px;background:#a855f7;color:#fff;font-size:13px}'
++'.big3EditRow27{display:flex;align-items:center;gap:10px;margin:8px 0}'
++'.big3EditRow27 .big3EditLab27{flex:none;width:106px;display:flex;align-items:center;gap:7px}'
++'.big3EditRow27 select{flex:1;min-width:0}'
 +'.profText27{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}'
 +'.profEmpty27{color:var(--mut);font-style:italic;text-align:left}'
 +'.profFavRow27{display:flex;gap:10px;align-items:baseline;text-align:left;margin:7px 0}'
@@ -3699,9 +3718,9 @@ function avatarSrc27(p){
 function big3View27(p){
   var parts=[];
   [['Sun',p.sun],['Moon',p.moon],['Rising',p.rising]].forEach(function(x){
-    if(x[1])parts.push('<span class="big3Glyph27">'+(GLYPH27[x[1]]||'✧')+'</span> '+x[0]);
+    if(x[1])parts.push('<span class="big3Item27"><span class="big3Glyph27">'+(GLYPH27[x[1]]||'✧')+'</span> '+x[0]+'</span>');
   });
-  return parts.length?'<div class="big3Row27">'+parts.join(' • ')+'</div>':'<div class="big3Row27 profEmpty27" style="text-align:center">Your Big 3 will twinkle here ✧</div>';
+  return parts.length?'<div class="big3Row27">'+parts.join('<span style="color:var(--mut)">•</span>')+'</div>':'<div class="big3Row27 profEmpty27" style="text-align:center">Your Big 3 will twinkle here ✧</div>';
 }
 function textCard27(edit,title,key,placeholder,icon){
   var p=prof27();
@@ -3719,11 +3738,13 @@ function profileView27(){
       +(edit?inp('profile.name',p.name,'text','placeholder="Your name" style="text-align:center;font-family:Georgia,serif;font-size:24px" aria-label="Name"'):(p.name?'<div class="profName27">'+esc(p.name)+'</div>':'<div class="profName27" style="color:var(--mut)">Your name</div>'))
       +(edit
         ?'<div style="margin-top:10px"><div class="lab" style="margin-bottom:6px">Big 3</div>'
-          +'<div class="row"><span class="g remnote"><span class="big3Glyph27">♐</span> Sun</span>'+sel('profile.sun',p.sun,[''].concat(SIGNS27))+'</div>'
-          +'<div class="row"><span class="g remnote"><span class="big3Glyph27">♓</span> Moon</span>'+sel('profile.moon',p.moon,[''].concat(SIGNS27))+'</div>'
-          +'<div class="row"><span class="g remnote"><span class="big3Glyph27">♉</span> Rising</span>'+sel('profile.rising',p.rising,[''].concat(SIGNS27))+'</div></div>'
-        :big3View27(p))
-      +(edit?'<div class="row" style="justify-content:center;margin-top:10px"><button type="button" data-a="z27photo">Choose photo</button><input id="profilePhotoInput27" type="file" accept="image/*" hidden>'+(custom?btn('z27photodel','Remove photo',0):'')+'</div><p class="remnote" style="text-align:center">Your photo is cropped to a centered circle automatically.</p>':'')
+          +'<div class="big3EditRow27"><span class="big3EditLab27"><span class="big3Glyph27">'+(GLYPH27[p.sun]||'♐')+'</span> Sun</span>'+sel('profile.sun',p.sun,[''].concat(SIGNS27))+'</div>'
+          +'<div class="big3EditRow27"><span class="big3EditLab27"><span class="big3Glyph27">'+(GLYPH27[p.moon]||'♓')+'</span> Moon</span>'+sel('profile.moon',p.moon,[''].concat(SIGNS27))+'</div>'
+          +'<div class="big3EditRow27"><span class="big3EditLab27"><span class="big3Glyph27">'+(GLYPH27[p.rising]||'♉')+'</span> Rising</span>'+sel('profile.rising',p.rising,[''].concat(SIGNS27))+'</div>'
+          +'<div class="big3EditRow27"><span class="big3EditLab27">MBTI</span>'+sel('profile.mbti',p.mbti,[''].concat(MBTI27))+'</div>'
+          +'<div class="big3EditRow27"><span class="big3EditLab27">Enneagram</span>'+sel('profile.enneagram',p.enneagram,['','1','2','3','4','5','6','7','8','9'])+'</div></div>'
+        :big3View27(p)+(p.mbti||p.enneagram?'<div style="text-align:center;color:var(--mut);font-size:14px;margin-top:2px">'+(p.mbti?'MBTI · '+esc(p.mbti):'')+(p.mbti&&p.enneagram?' &nbsp;•&nbsp; ':'')+(p.enneagram?'Enneagram · '+esc(p.enneagram):'')+'</div>':'') )
+      +(edit?'<div class="row" style="justify-content:center;margin-top:10px"><label class="file" style="cursor:pointer">Choose photo<input id="profilePhotoInput27" type="file" accept="image/*" hidden></label>'+(custom?btn('z27photodel','Remove photo',0):'')+'</div><p class="remnote" style="text-align:center">Your photo is cropped to a centered circle automatically.</p>':'')
       +'</section>';
     var typeCard;
     if(edit){
@@ -3746,25 +3767,32 @@ function profileView27(){
       +textCard27(edit,'I love','likes','What do you love? Little things count.','♡')
       +textCard27(edit,'I don\u2019t love','dislikes','What do you not love? Be honest.','☁')
       +textCard27(edit,'I want to achieve','achieve','What do you want to achieve?','✧')
-      +typeCard
       +card('♡ My favorites',favBody);
   }catch(e){return''}
 }
 function uploadPhoto27(file,cb){
-  var im=new Image();
-  im.onload=function(){
+  function done(img){
     try{
-      var r=Math.min(1,640/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*r)),h=Math.max(1,Math.round(im.height*r));
+      var r=Math.min(1,640/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*r)),h=Math.max(1,Math.round(img.height*r));
       var c=document.createElement('canvas');c.width=w;c.height=h;
-      c.getContext('2d').drawImage(im,0,0,w,h);
+      c.getContext('2d').drawImage(img,0,0,w,h);
       var id='p'+Date.now()+Math.floor(Math.random()*9999),ok=true;
       try{localStorage.setItem('ph'+id,c.toDataURL('image/jpeg',.85))}catch(e){ok=false}
       if(!ok){if(window.__moonlitToast)window.__moonlitToast('Storage full','This photo could not be saved on this device.');cb(null);return}
       cb(id);
     }catch(e){cb(null)}
-  };
-  im.onerror=function(){cb(null)};
-  im.src=URL.createObjectURL(file);
+  }
+  try{
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){done(im)};
+      im.onerror=function(){cb(null)};
+      im.src=rd.result;
+    };
+    rd.onerror=function(){cb(null)};
+    rd.readAsDataURL(file);
+  }catch(e){cb(null)}
 }
 try{TABS.push('Profile')}catch(e){}
 try{NAME.Profile='My universe'}catch(e){}
@@ -3809,6 +3837,80 @@ document.addEventListener('change',function(e){
     }
     var dp=el.dataset&&el.dataset.p;
     if(dp==='profile.sun'||dp==='profile.moon'||dp==='profile.rising'){prof27().big3Auto=false;save()}
+  }catch(err){}
+});
+try{render()}catch(e){}
+})();
+</script>
+<script>
+/* ===== Moonlit Little Log toggles + fasting (layer 28, design only) ===== */
+(function(){
+'use strict';
+function ui28(){try{if(typeof S==='undefined')return{}}catch(e){return{}} if(!S.ui||typeof S.ui!=='object')S.ui={}; return S.ui}
+function ensureDay28(k){if(!S.days[k])S.days[k]={done:{},top:[]}; if(!S.days[k].done)S.days[k].done={}; return S.days[k]}
+function skinSection28(){
+  var u=ui28(),open=!!u.skinOpen,tk=iso(new Date()),d=ensureDay28(tk),sd=d.skinDone||{},items=Array.isArray(S.skin)?S.skin:[];
+  var h='<div style="margin-top:14px"><button type="button" class="tog" data-a="z28skintog" aria-expanded="'+open+'"><span class="lab">Skincare</span><span class="chev">'+(open?'⌄':'›')+'</span></button></div>';
+  h+='<div'+(open?'':' hidden')+'>';
+  if(!items.length)h+='<p class="remnote">None yet — add yours below.</p>';
+  items.forEach(function(s){
+    var done=!!sd[s.id];
+    h+='<div class="row">'+btn('z28skindone',done?'★':'☆',done,'data-i="'+s.id+'" style="width:42px;padding:0" aria-label="Done today"')+'<div class="g">'+esc(s.name)+'<div class="remnote">'+esc(s.time||'no time set')+'</div></div>'+btn('z28skindel','×',0,'data-i="'+s.id+'" aria-label="Delete skincare item"')+'</div>';
+  });
+  h+='<div class="row"><div class="g"><input id="skinName" type="text" placeholder="Name (e.g. Vitamin C serum)" aria-label="Skincare name"></div><input id="skinTime" type="time" aria-label="Skincare time" style="width:110px"><button type="button" data-a="z28skinadd">+ Add</button></div>';
+  h+='</div>';
+  return h;
+}
+try{var _t28=V.Today;if(_t28)V.Today=function(){
+  var out=_t28();
+  try{
+    var u=ui28();
+    if(S.kcalOn){
+      var fRow='<label class="row"><span class="g">Fasting, hours</span>'+inp('days.'+date+'.fasting',day(date).fasting,'number','style="width:110px"')+'</label>';
+      var wi2=out.indexOf('<div class="lab" style="margin-top:14px">Water</div>');
+      if(wi2>=0)out=out.substring(0,wi2)+fRow+out.substring(wi2);
+    }
+    var medLab='<div class="lab" style="margin-top:14px">Medicine</div>';
+    var mi2=out.indexOf(medLab);
+    if(mi2>=0){
+      var medOpen=!!u.medOpen;
+      var mhead='<div style="margin-top:14px"><button type="button" class="tog" data-a="z28medtog" aria-expanded="'+medOpen+'"><span class="lab">Medicine</span><span class="chev">'+(medOpen?'⌄':'›')+'</span></button></div>';
+      out=out.substring(0,mi2)+mhead+(medOpen?'<div>':'<div hidden>')+out.substring(mi2+medLab.length);
+      var en2=out.indexOf('</section>',mi2);
+      if(en2>=0)out=out.substring(0,en2)+'</div>'+skinSection28()+out.substring(en2);
+    }else{
+      var lh2=out.indexOf('<h2>Little log</h2>');
+      if(lh2>=0){var le2=out.indexOf('</section>',lh2);if(le2>=0)out=out.substring(0,le2)+skinSection28()+out.substring(le2)}
+    }
+  }catch(e){}
+  return out;
+}}catch(e){}
+try{var _set28=V.Settings;if(_set28)V.Settings=function(){
+  var out=_set28();
+  try{
+    var rm28='<h2>Reminders &amp; notifications</h2>',ri28=out.indexOf(rm28);
+    if(ri28>=0){
+      var openRem=!!(S.ui&&S.ui.open&&S.ui.open.setRem);
+      var rhead='<button class="tog" data-a="z5tog" data-i="setRem" aria-expanded="'+openRem+'"><h2>Reminders &amp; notifications</h2><span class="chev">'+(openRem?'⌄':'›')+'</span></button>';
+      var bs28=ri28+rm28.length,en28=out.indexOf('</section>',bs28);
+      if(en28>=0)out=out.substring(0,ri28)+rhead+(openRem?'<div>':'<div hidden>')+out.substring(bs28,en28)+'</div>'+out.substring(en28);
+    }
+  }catch(e){}
+  return out;
+}}catch(e){}
+document.addEventListener('click',function(e){
+  try{
+    var b=e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(!b)return;
+    var a=b.dataset.a,u=ui28();
+    if(a==='z28medtog'){u.medOpen=!u.medOpen;save();render()}
+    else if(a==='z28skintog'){u.skinOpen=!u.skinOpen;save();render()}
+    else if(a==='z28skindone'){var d28=ensureDay28(iso(new Date()));if(!d28.skinDone)d28.skinDone={};d28.skinDone[b.dataset.i]=!d28.skinDone[b.dataset.i];save();render()}
+    else if(a==='z28skinadd'){
+      var nm28=document.getElementById('skinName'),tm28=document.getElementById('skinTime'),n28=nm28?nm28.value.trim():'',t28=tm28?tm28.value:'';
+      if(n28){if(!Array.isArray(S.skin))S.skin=[];S.skin.push({id:'sk'+Date.now(),name:n28,time:t28});save()}
+      render();
+    }
+    else if(a==='z28skindel'){if(Array.isArray(S.skin)){for(var j28=0;j28<S.skin.length;j28++)if(S.skin[j28].id===b.dataset.i){S.skin.splice(j28,1);break}}save();render()}
   }catch(err){}
 });
 try{render()}catch(e){}
